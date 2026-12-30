@@ -70,6 +70,7 @@ ccNo: ["Bu kanal titr yubormaydi", 'Этот канал не передаёт с
 uzb: ["O'zbek kanallari", 'Узбекские каналы', 'Uzbek channels', 'Өзбек арналары', 'Өзбек каналдары', 'Каналҳои ӯзбекӣ', 'Canale uzbece'],
 site: ['Jonli efir', 'Прямой эфир', 'Live', 'Тікелей эфир', 'Түз эфир', 'Эфири зинда', 'În direct'],
 retry: ['Qayta urinish', 'Повторить', 'Try again', 'Қайталау', 'Кайталоо', 'Такрор', 'Reîncearcă'],
+page: ['Sahifasini ochish', 'Открыть страницу', 'Open the page', 'Бетін ашу', 'Барагын ачуу', 'Кушодани саҳифа', 'Deschide pagina'],
 siteFail: ['Efir ochilmadi. Internetni tekshiring yoki birozdan keyin qayta urining.', 'Эфир не открылся. Проверьте интернет или повторите позже.', 'The broadcast did not open. Check your internet or try again later.', 'Эфир ашылмады. Интернетті тексеріңіз немесе кейінірек қайталаңыз.', 'Эфир ачылган жок. Интернетти текшериңиз же кийинчерээк кайталаңыз.', 'Эфир кушода нашуд. Интернетро санҷед ё баъдтар такрор кунед.', 'Emisia nu s-a deschis. Verifică internetul sau încearcă mai târziu.'],
 sec18: ["18+ bo'lim", 'Раздел 18+', '18+ section', '18+ бөлімі', '18+ бөлүмү', 'Бахши 18+', 'Secțiunea 18+'],
 on: ['yoqilgan', 'включён', 'on', 'қосулы', 'күйүк', 'фаъол', 'pornită'],

@@ -33,6 +33,9 @@ public class SiteActivity extends Activity {
     static String labels = "{}";
     private final List<String> names = new ArrayList<>();
     private final List<String> urls = new ArrayList<>();
+    private final List<List<String>> spare = new ArrayList<>();
+    private String current = "";
+    private int attempt;
     private int index;
     private WebView web;
     private FrameLayout root;
@@ -88,6 +91,7 @@ public class SiteActivity extends Activity {
         retry = button(label("retry", "Qayta urinish"), () -> open(index));
         actions.addView(button(label("prev", "Oldingi"), () -> step(-1)));
         actions.addView(retry);
+        actions.addView(button(label("page", "Sahifasini ochish"), () -> { cover.setVisibility(View.GONE); web.requestFocus(); }));
         actions.addView(button(label("next", "Keyingi"), () -> step(1)));
         actions.addView(button(label("back", "Orqaga"), this::finish));
         cover.addView(actions, new LinearLayout.LayoutParams(-2, -2));
@@ -114,6 +118,9 @@ public class SiteActivity extends Activity {
     }
 
     private void showFail() {
+        // Zaxira manzil bo'lsa, avval o'shani sinaymiz
+        if (attempt < spare.get(index).size()) { load(spare.get(index).get(attempt++)); return; }
+        cover.setVisibility(View.VISIBLE);
         busy.setVisibility(View.GONE);
         String msg = label("siteFail", "Efir ochilmadi. Internetni tekshiring yoki birozdan keyin qayta urining.");
         coverText.setText(msg);
@@ -146,18 +153,18 @@ public class SiteActivity extends Activity {
     // YouTube'ning rasmiy o'rnatma pleyeri: ustiga hech narsa qo'yilmaydi va o'zgartirilmaydi
     private static final String APP_ORIGIN = "https://uz.iptv.pleyer";
 
-    private boolean youtube() { return urls.get(index).startsWith("https://www.youtube.com/embed/"); }
+    private boolean youtube() { return current.startsWith("https://www.youtube.com/embed/"); }
 
     private static String youtubePage(String url) {
         return "<!DOCTYPE html><html><head><meta name='viewport' content='width=device-width,initial-scale=1'><meta name='referrer' content='strict-origin-when-cross-origin'>"
                 + "<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}iframe{width:100%;height:100%;border:0}</style></head><body>"
-                + "<iframe id='p' allow='autoplay; encrypted-media; fullscreen' allowfullscreen src='" + url + "&autoplay=1&playsinline=1&enablejsapi=1&origin=" + APP_ORIGIN + "'></iframe>"
+                + "<iframe id='p' onload='UzSite.playing()' referrerpolicy='strict-origin-when-cross-origin' allow='autoplay; encrypted-media; fullscreen' allowfullscreen src='" + url + "&autoplay=1&playsinline=1&enablejsapi=1&origin=" + APP_ORIGIN + "'></iframe>"
                 + "<script src='https://www.youtube.com/iframe_api'></script><script>function onYouTubeIframeAPIReady(){new YT.Player('p',{events:{"
-                + "onReady:function(e){UzSite.playing();e.target.playVideo()},onError:function(e){UzSite.failed('youtube '+e.data)}}})}</script></body></html>";
+                + "onReady:function(e){e.target.playVideo()},onError:function(e){UzSite.failed('youtube '+e.data)}}})}</script></body></html>";
     }
 
     private class Bridge {
-        @JavascriptInterface public void failed(String why) { runOnUiThread(() -> { if (problem.isEmpty()) problem = why; root.removeCallbacks(slow); cover.setVisibility(View.VISIBLE); showFail(); }); }
+        @JavascriptInterface public void failed(String why) { runOnUiThread(() -> { problem = why; root.removeCallbacks(slow); showFail(); }); }
         // Ba'zi pleyerlar faqat bosilgandan keyin boshlanadi
         @JavascriptInterface public void tap(double fx, double fy) {
             runOnUiThread(() -> {
@@ -178,7 +185,12 @@ public class SiteActivity extends Activity {
         super.onCreate(b);
         try {
             JSONArray a = new JSONArray(list);
-            for (int i = 0; i < a.length(); i++) { JSONObject o = a.getJSONObject(i); names.add(o.getString("n")); urls.add(o.getString("u")); }
+            for (int i = 0; i < a.length(); i++) { JSONObject o = a.getJSONObject(i); names.add(o.getString("n")); urls.add(o.getString("u"));
+                List<String> more = new ArrayList<>();
+                JSONArray m = o.optJSONArray("a");
+                for (int k = 0; m != null && k < m.length(); k++) more.add(m.getString(k));
+                spare.add(more);
+            }
         } catch (Exception e) { finish(); return; }
         index = b != null ? b.getInt("index") : getIntent().getIntExtra("index", 0);
         if (index < 0 || index >= urls.size()) { finish(); return; }
@@ -204,6 +216,8 @@ public class SiteActivity extends Activity {
             // Sahifaning rasmlari yuklanib bo'lishini kutmaymiz
             @Override public void onPageCommitVisible(WebView v, String url) { onPageFinished(v, url); }
             @Override public void onPageFinished(WebView v, String url) {
+                // YouTube'ning o'z sahifasi: pleyeri borligicha ko'rsatiladi
+                if (current.startsWith("https://m.youtube.com/")) { root.removeCallbacks(slow); cover.setVisibility(View.GONE); return; }
                 String p = Uri.parse(url).getPath();
                 if (p != null && p.contains("/live/")) v.evaluateJavascript(EXPAND, null);
             }
@@ -224,26 +238,32 @@ public class SiteActivity extends Activity {
     }
 
     private boolean sameSite(Uri u) {
-        String a = Uri.parse(urls.get(index)).getHost(), h = u.getHost();
+        String a = Uri.parse(current).getHost(), h = u.getHost();
         return "https".equals(u.getScheme()) && a != null && h != null && (h.equals(a) || h.endsWith("." + a));
     }
 
     private void open(int i) {
         index = i;
         leaveFull();
+        attempt = 0;
+        problem = "";
         coverName.setText(names.get(i));
         barName.setText(names.get(i));
+        load(urls.get(i));
+        getSharedPreferences("p", MODE_PRIVATE).edit().putString("last", urls.get(i)).apply();
+    }
+
+    private void load(String url) {
+        current = url;
         coverText.setText(label("load", "Yuklanmoqda…"));
         actions.setVisibility(View.GONE);
         busy.setVisibility(View.VISIBLE);
         cover.setVisibility(View.VISIBLE);
         bar.setVisibility(View.GONE);
         root.removeCallbacks(slow);
-        problem = "";
         root.postDelayed(slow, 20000);
-        if (youtube()) web.loadDataWithBaseURL(APP_ORIGIN + "/", youtubePage(urls.get(i)), "text/html", "utf-8", null);
-        else web.loadUrl(urls.get(i));
-        getSharedPreferences("p", MODE_PRIVATE).edit().putString("last", urls.get(i)).apply();
+        if (youtube()) web.loadDataWithBaseURL(APP_ORIGIN + "/", youtubePage(url), "text/html", "utf-8", null);
+        else web.loadUrl(url);
     }
 
     private void leaveFull() {
