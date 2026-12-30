@@ -124,6 +124,13 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface public void setAll(String json) { PlayerActivity.all = json; }
 
+        // To'liq ekranda ko'rilgan kanallar (eskisidan yangisiga); o'qilgach tozalanadi
+        @JavascriptInterface public String seen() {
+            String s = getSharedPreferences("p", MODE_PRIVATE).getString("seen", "[]");
+            getSharedPreferences("p", MODE_PRIVATE).edit().remove("seen").apply();
+            return s;
+        }
+
         @JavascriptInterface public String last() { return getSharedPreferences("p", MODE_PRIVATE).getString("last", ""); }
 
         @JavascriptInterface public String take(String id) { String s = results.remove(id); return s == null ? "" : s; }

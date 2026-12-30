@@ -376,7 +376,20 @@ public class PlayerActivity extends Activity {
         closeList();
     }
 
-    private void remember() { getSharedPreferences("p", MODE_PRIVATE).edit().putString("last", urls.get(index)).apply(); }
+    private final Runnable markSeen = () -> {
+        if (player == null || !player.isPlaying()) return;
+        try {
+            JSONArray a = new JSONArray(getSharedPreferences("p", MODE_PRIVATE).getString("seen", "[]"));
+            a.put(urls.get(index));
+            if (a.length() > 30) a.remove(0);
+            getSharedPreferences("p", MODE_PRIVATE).edit().putString("seen", a.toString()).apply();
+        } catch (Exception e) { /* tarix muhim emas */ }
+    };
+
+    private void remember() {
+        title.removeCallbacks(markSeen);
+        title.postDelayed(markSeen, 8000);
+        getSharedPreferences("p", MODE_PRIVATE).edit().putString("last", urls.get(index)).apply(); }
 
     private void preview(int d) {
         if (urls.size() < 2 || player == null) return;
@@ -491,6 +504,7 @@ public class PlayerActivity extends Activity {
     @Override protected void onStop() {
         super.onStop();
         if (number != null) number.removeCallbacks(goNumber);
+        if (title != null) title.removeCallbacks(markSeen);
         closePip();
         if (player != null) { view.setPlayer(null); player.release(); player = null; }
     }
