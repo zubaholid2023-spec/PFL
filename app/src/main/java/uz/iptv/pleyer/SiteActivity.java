@@ -3,13 +3,16 @@ package uz.iptv.pleyer;
 import android.app.Activity;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -112,7 +115,9 @@ public class SiteActivity extends Activity {
 
     private void showFail() {
         busy.setVisibility(View.GONE);
-        coverText.setText(label("siteFail", "Efir ochilmadi. Internetni tekshiring yoki birozdan keyin qayta urining."));
+        String msg = label("siteFail", "Efir ochilmadi. Internetni tekshiring yoki birozdan keyin qayta urining.");
+        coverText.setText(msg);
+        web.evaluateJavascript(STATE, r -> coverText.setText(msg + "\n\n" + "Kod: " + String.valueOf(r).replace("\"", "") + " p" + web.getProgress() + (problem.isEmpty() ? "" : " | " + problem)));
         actions.setVisibility(View.VISIBLE);
         retry.requestFocus();
     }
@@ -121,13 +126,37 @@ public class SiteActivity extends Activity {
     private static final String EXPAND = "(function(){if(window.__uz)return;window.__uz=1;var n=0,done=null;setInterval(function(){"
             + "var L=document.querySelectorAll('video'),v=null,i;for(i=0;i<L.length;i++)if(!v||L[i].videoWidth>v.videoWidth)v=L[i];"
             + "if(!v||v===done)return;var on=v.videoWidth>0&&v.currentTime>0&&!v.paused;"
-            + "if(!on){if(++n<60&&v.paused){var r=v.play();if(r&&r.catch)r.catch(function(){});}return;}"
+            + "if(!on){n++;if(n==12||n==24){var q=v.getBoundingClientRect();if(q.width>0)UzSite.tap((q.left+q.width/2)/innerWidth,(q.top+q.height/2)/innerHeight);}if(n<60&&v.paused){var r=v.play();if(r&&r.catch)r.catch(function(){});}return;}"
             + "done=v;UzSite.playing();"
             + "for(var p=v.parentElement;p&&p!==document.documentElement;p=p.parentElement){['transform','filter','backdrop-filter','perspective','contain','will-change','clip-path'].forEach(function(k){p.style.setProperty(k,'none','important')});p.style.setProperty('overflow','visible','important');p.style.setProperty('z-index','2147483647','important');}"
             + "v.style.cssText+=';position:fixed!important;top:0!important;left:0!important;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;object-fit:contain!important;background:#000!important;z-index:2147483647!important;border-radius:0!important';"
             + "},500)})()";
 
+    private static final String STATE = "(function(){var L=document.querySelectorAll('video'),v=L[0];return 'v'+L.length+(v?' r'+v.readyState+' n'+v.networkState+' e'+(v.error?v.error.code:0)+(v.paused?' paused':' run')+' '+(v.currentSrc||v.src||'nosrc').split(':')[0]:'')+' '+document.readyState})()";
+    private String problem = "";
+
+    private void note(Uri u, String what) {
+        String path = u.getPath() == null ? "" : u.getPath();
+        boolean media = path.contains(".m3u8") || path.contains(".ts") || path.contains(".m4s") || path.contains(".mpd") || path.contains(".mp4");
+        // Birinchi muhim xato saqlanadi; havolaning maxfiy qismi ko'rsatilmaydi
+        if (media && !problem.startsWith("oqim")) problem = "oqim " + u.getHost() + " " + what;
+        else if (problem.isEmpty()) problem = u.getHost() + " " + what;
+    }
+
     private class Bridge {
+        // Ba'zi pleyerlar faqat bosilgandan keyin boshlanadi
+        @JavascriptInterface public void tap(double fx, double fy) {
+            runOnUiThread(() -> {
+                if (cover.getVisibility() != View.VISIBLE || fx < 0 || fx > 1 || fy < 0 || fy > 1) return;
+                float x = (float) (fx * web.getWidth()), y = (float) (fy * web.getHeight());
+                long t = SystemClock.uptimeMillis();
+                MotionEvent down = MotionEvent.obtain(t, t, MotionEvent.ACTION_DOWN, x, y, 0), up = MotionEvent.obtain(t, t + 60, MotionEvent.ACTION_UP, x, y, 0);
+                web.onTouchEvent(down);
+                web.onTouchEvent(up);
+                down.recycle();
+                up.recycle();
+            });
+        }
         @JavascriptInterface public void playing() { runOnUiThread(() -> { root.removeCallbacks(slow); cover.setVisibility(View.GONE); web.requestFocus(); showBar(); }); }
     }
 
@@ -147,6 +176,7 @@ public class SiteActivity extends Activity {
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
+        s.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
         s.setUseWideViewPort(true);
         s.setLoadWithOverviewMode(true);
         web.addJavascriptInterface(new Bridge(), "UzSite");
@@ -155,6 +185,10 @@ public class SiteActivity extends Activity {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 return r.isForMainFrame() && !sameSite(r.getUrl());
             }
+            @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) { note(r.getUrl(), String.valueOf(e.getDescription())); }
+            @Override public void onReceivedHttpError(WebView v, WebResourceRequest r, WebResourceResponse e) { note(r.getUrl(), "HTTP " + e.getStatusCode()); }
+            // Sahifaning rasmlari yuklanib bo'lishini kutmaymiz
+            @Override public void onPageCommitVisible(WebView v, String url) { onPageFinished(v, url); }
             @Override public void onPageFinished(WebView v, String url) {
                 String p = Uri.parse(url).getPath();
                 if (p != null && p.contains("/live/")) v.evaluateJavascript(EXPAND, null);
@@ -191,6 +225,7 @@ public class SiteActivity extends Activity {
         cover.setVisibility(View.VISIBLE);
         bar.setVisibility(View.GONE);
         root.removeCallbacks(slow);
+        problem = "";
         root.postDelayed(slow, 30000);
         web.loadUrl(urls.get(i));
         getSharedPreferences("p", MODE_PRIVATE).edit().putString("last", urls.get(i)).apply();
