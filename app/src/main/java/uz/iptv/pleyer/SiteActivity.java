@@ -6,12 +6,15 @@ import android.os.Bundle;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.view.Gravity;
 import android.widget.FrameLayout;
+import android.widget.ProgressBar;
 import android.widget.Toast;
 import java.util.ArrayList;
 import java.util.List;
@@ -29,12 +32,22 @@ public class SiteActivity extends Activity {
     private View full;
     private WebChromeClient.CustomViewCallback fullCallback;
 
-    // Sahifadagi videoni butun ekranga yoyadi (saytning to'liq ekran tugmasi kabi)
-    private static final String EXPAND = "(function(){if(window.__uz)return;window.__uz=1;var n=0,t=setInterval(function(){"
-            + "var v=document.querySelector('video');if(++n>60)clearInterval(t);if(!v)return;clearInterval(t);"
+    private ProgressBar busy;
+    private final Runnable slow = () -> Toast.makeText(this, "Efir boshlanmadi. Saytdagi \u25B6 tugmasini bosing yoki boshqa kanalni tanlang.", Toast.LENGTH_LONG).show();
+
+    // Video rostdan boshlangandan keyingina butun ekranga yoyiladi; ungacha sayt sahifasi, uning tugma va xabarlari ko'rinib turadi
+    private static final String EXPAND = "(function(){if(window.__uz)return;window.__uz=1;var n=0,done=null;setInterval(function(){"
+            + "var L=document.querySelectorAll('video'),v=null,i;for(i=0;i<L.length;i++)if(!v||L[i].videoWidth>v.videoWidth)v=L[i];"
+            + "if(!v||v===done)return;var on=v.videoWidth>0&&v.currentTime>0&&!v.paused;"
+            + "if(!on){if(++n<40&&v.paused&&v.readyState>1){var r=v.play();if(r&&r.catch)r.catch(function(){});}return;}"
+            + "done=v;UzSite.playing();"
             + "for(var p=v.parentElement;p&&p!==document.documentElement;p=p.parentElement){['transform','filter','backdrop-filter','perspective','contain','will-change','clip-path'].forEach(function(k){p.style.setProperty(k,'none','important')});p.style.setProperty('overflow','visible','important');p.style.setProperty('z-index','2147483647','important');}"
             + "v.style.cssText+=';position:fixed!important;top:0!important;left:0!important;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;object-fit:contain!important;background:#000!important;z-index:2147483647!important;border-radius:0!important';"
-            + "var r=v.play();if(r&&r.catch)r.catch(function(){});},500)})()";
+            + "},500)})()";
+
+    private class Bridge {
+        @JavascriptInterface public void playing() { runOnUiThread(() -> { root.removeCallbacks(slow); busy.setVisibility(View.GONE); }); }
+    }
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -48,19 +61,20 @@ public class SiteActivity extends Activity {
         root = new FrameLayout(this);
         root.setBackgroundColor(0xFF000000);
         web = new WebView(this);
-        web.setBackgroundColor(0xFF000000);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setUseWideViewPort(true);
         s.setLoadWithOverviewMode(true);
+        web.addJavascriptInterface(new Bridge(), "UzSite");
         web.setWebViewClient(new WebViewClient() {
             // Faqat shu telekanal sayti ichida qolamiz
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 return r.isForMainFrame() && !sameSite(r.getUrl());
             }
             @Override public void onPageFinished(WebView v, String url) {
+                busy.setVisibility(View.GONE);
                 String p = Uri.parse(url).getPath();
                 if (p != null && p.contains("/live/")) v.evaluateJavascript(EXPAND, null);
             }
@@ -75,6 +89,8 @@ public class SiteActivity extends Activity {
             @Override public void onHideCustomView() { leaveFull(); }
         });
         root.addView(web, new FrameLayout.LayoutParams(-1, -1));
+        busy = new ProgressBar(this);
+        root.addView(busy, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
         setContentView(root);
         open(index);
     }
@@ -87,6 +103,9 @@ public class SiteActivity extends Activity {
     private void open(int i) {
         index = i;
         leaveFull();
+        busy.setVisibility(View.VISIBLE);
+        root.removeCallbacks(slow);
+        if (urls.get(i).contains("/live/")) root.postDelayed(slow, 20000);
         web.loadUrl(urls.get(i));
         Toast.makeText(this, names.get(i), Toast.LENGTH_SHORT).show();
         getSharedPreferences("p", MODE_PRIVATE).edit().putString("last", urls.get(i)).apply();
@@ -124,5 +143,5 @@ public class SiteActivity extends Activity {
     @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); b.putInt("index", index); }
     @Override protected void onPause() { super.onPause(); if (web != null) web.onPause(); }
     @Override protected void onResume() { super.onResume(); if (web != null) web.onResume(); }
-    @Override protected void onDestroy() { if (web != null) { root.removeAllViews(); web.destroy(); } super.onDestroy(); }
+    @Override protected void onDestroy() { if (web != null) { root.removeCallbacks(slow); root.removeAllViews(); web.destroy(); } super.onDestroy(); }
 }
