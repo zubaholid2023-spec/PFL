@@ -186,3 +186,11 @@ label{display:block;margin:13px 0 5px;color:#c3d3e8;color:var(--t1)}.row{margin-
 #cap{left:50%;right:auto;width:-webkit-max-content;width:max-content;max-width:88%;-webkit-transform:translateX(-50%);transform:translateX(-50%);padding:3px 12px;border-radius:8px}
 #cap:not(:empty){background:rgba(0,0,0,.6)}.full.drawer #cap{left:72%;max-width:52%}.tv .full #cap{font-size:1.9em;padding:8px 26px}
 @media (orientation:portrait){.full #cap{bottom:225px}.full.drawer #cap{display:none}}
+
+/* Televizor: 3 metrdan o'qiladigan yozuv */
+.tv body{font-size:28px}.tv .c{height:112px}.tv .k{height:254px}.tv .t .e,.tv #up div{font-size:.86em}
+.tv button{padding:12px 24px;min-height:68px}.tv input{padding:14px 20px}.tv .g{padding:15px 18px}.tv #logo svg{width:52px;height:52px}
+.tv .s{width:60px}.tv #groups{width:18%}.tv #dn{margin-left:22px}.tv .mrow svg{width:36px;height:36px}.tv .mrow{margin-top:14px}
+.tv .th{padding:12px 12px 14px}.tv #pip{border-width:5px}.tv #keys button{min-height:80px}.tv #dots i{width:24px;height:24px}
+.tv .drawer #dh{height:120px}.tv .drawer #list,.tv .drawer#app #list,.tv .dgs #groups{top:120px}
+.tv .dgs #groups{width:44%}

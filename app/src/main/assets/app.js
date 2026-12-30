@@ -6,7 +6,9 @@ var N = window.Native, cap = window.Capacitor, tz = window.tizen, app = $('app')
 var isTizen = !!tz || /Tizen/i.test(navigator.userAgent), isWebos = /Web0S|webOS/i.test(navigator.userAgent);
 var isIos = !!(cap && cap.getPlatform && cap.getPlatform() === 'ios');
 var isTv = isTizen || isWebos || !!(N && N.isTv());
-var ROW = isTv ? 96 : 62, FAV = '\u0001f', ALL = '\u0001a', OTHER = '\u0001o', ADULT = '\u0001x';
+/* Android TV sahifani 960px deb ko'rsatadi; barcha televizorlarda bir xil 1920px maket ishlatiladi */
+if (isTv) document.querySelector('meta[name=viewport]').content = 'width=1920';
+var ROW = isTv ? 112 : 62, FAV = '\u0001f', ALL = '\u0001a', OTHER = '\u0001o', ADULT = '\u0001x';
 
 function get(k, d) { try { var s = localStorage.getItem(k); return s === null ? d : JSON.parse(s); } catch (e) { return d; } }
 function put(k, x) { try { localStorage.setItem(k, JSON.stringify(x)); return true; } catch (e) { return false; } }
@@ -219,7 +221,7 @@ function logo(el, c) {
 /* Faqat ko'rinadigan qatorlar chiziladi: 10 000+ kanal ham sekinlashtirmaydi */
 function draw() {
   var L = $('list'), pad = $('pad'), W = L.clientWidth;
-  var G2 = grid && !drawer; cols = G2 ? Math.max(2, Math.floor(W / (isTv ? 270 : 145))) : 1; RH = G2 ? (isTv ? 250 : 142) : ROW;
+  var G2 = grid && !drawer; cols = G2 ? Math.max(2, Math.floor(W / (isTv ? 290 : 145))) : 1; RH = G2 ? (isTv ? 262 : 142) : ROW;
   pad.style.height = Math.ceil(view.length / cols) * RH + 'px';
   var a = Math.max(0, Math.floor(L.scrollTop / RH) - 2) * cols, b = Math.min(view.length, a + (Math.ceil(L.clientHeight / RH) + 5) * cols);
   pad.innerHTML = '';
