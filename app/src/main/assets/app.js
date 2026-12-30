@@ -36,13 +36,15 @@ var li = 0;
 })();
 function T(k) { return TXT[k][li]; }
 function gname(g) { return g === ALL ? T('all') : g === OTHER ? T('other') : g === UZB ? T('uzb') : g === RECENT ? T('recent') : g === OFTEN ? T('often') : g === ADULT ? '18+ ' + T('adult') : g; }
-var ICON = { cc: 'M2 4h20v16H2zm2 2v12h16V6zm2 5h7v2H6zm9 0h3v2h-3zM6 14h3v2H6zm5 0h7v2h-7z', globe: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2c1 0 2.300 1.900 2.800 5H9.200C9.700 5.900 11 4 12 4zM8.700 4.700A13 13 0 0 0 7.200 9H4.600a8 8 0 0 1 4.100-4.300zm6.600 0A8 8 0 0 1 19.400 9h-2.600a13 13 0 0 0-1.500-4.300zM4.100 11H7v2H4.100zM9 11h6v2H9zm8 0h2.900v2H17zM4.600 15h2.600a13 13 0 0 0 1.500 4.300A8 8 0 0 1 4.600 15zm4.600 0h5.600c-.5 3.100-1.800 5-2.800 5s-2.300-1.900-2.800-5zm7.600 0h2.600a8 8 0 0 1-4.100 4.300 13 13 0 0 0 1.500-4.300z', theme: 'M12 2a10 10 0 0 0 0 20c1.700 0 2.500-1.200 2-2.600-.6-1.700.5-3.400 2.500-3.400H19a3 3 0 0 0 3-3C22 6.500 17.500 2 12 2zM5 12a1.600 1.600 0 1 1 3.200 0A1.600 1.600 0 0 1 5 12zm3-5a1.600 1.600 0 1 1 3.200 0A1.600 1.600 0 0 1 8 7zm5.500 0a1.600 1.600 0 1 1 3.200 0 1.600 1.600 0 0 1-3.200 0z', gear: 'M10 2h4l.6 2.700 1.900.8 2.400-1.500 2.800 2.800-1.500 2.400.8 1.900 2.700.6v4l-2.700.6-.8 1.900 1.500 2.400-2.800 2.800-2.400-1.500-1.900.8L14 26h-4l-.6-2.700-1.900-.8-2.400 1.500-2.800-2.800 1.500-2.400-.8-1.900L0 16v-4l2.700-.6.8-1.900L2 7.100l2.800-2.800 2.400 1.500 1.900-.8zM12 10a4 4 0 1 0 0 8 4 4 0 0 0 0-8z', grid: 'M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z', list: 'M3 4h4v4H3zM9 4h12v4H9zM3 10h4v4H3zM9 10h12v4H9zM3 16h4v4H3zM9 16h12v4H9z', rot: 'M2 7h20v10H2zm3 2v6h14V9z', back: 'M15 4l-8 8 8 8 2-2-6-6 6-6z', prev: 'M5 5h3v14H5zM20 5v14L9 12z', next: 'M16 5h3v14h-3zM4 5l11 7-11 7z', peek: 'M2 4h20v16H2zm2 2v12h16V6zm8 1h7v5h-7z',
+var VERSION = '2.3';
+var ICON = { info: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-1 3h2v2h-2zm0 4h2v6h-2z', cc: 'M2 4h20v16H2zm2 2v12h16V6zm2 5h7v2H6zm9 0h3v2h-3zM6 14h3v2H6zm5 0h7v2h-7z', globe: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2c1 0 2.300 1.900 2.800 5H9.200C9.700 5.900 11 4 12 4zM8.700 4.700A13 13 0 0 0 7.200 9H4.600a8 8 0 0 1 4.100-4.300zm6.600 0A8 8 0 0 1 19.400 9h-2.600a13 13 0 0 0-1.500-4.300zM4.100 11H7v2H4.100zM9 11h6v2H9zm8 0h2.900v2H17zM4.600 15h2.600a13 13 0 0 0 1.500 4.300A8 8 0 0 1 4.600 15zm4.600 0h5.600c-.5 3.100-1.800 5-2.800 5s-2.300-1.900-2.800-5zm7.600 0h2.600a8 8 0 0 1-4.100 4.300 13 13 0 0 0 1.500-4.300z', theme: 'M12 2a10 10 0 0 0 0 20c1.700 0 2.500-1.200 2-2.600-.6-1.700.5-3.400 2.500-3.400H19a3 3 0 0 0 3-3C22 6.500 17.500 2 12 2zM5 12a1.600 1.600 0 1 1 3.200 0A1.600 1.600 0 0 1 5 12zm3-5a1.600 1.600 0 1 1 3.200 0A1.600 1.600 0 0 1 8 7zm5.500 0a1.600 1.600 0 1 1 3.200 0 1.600 1.600 0 0 1-3.200 0z', gear: 'M10 2h4l.6 2.700 1.900.8 2.400-1.500 2.800 2.800-1.500 2.400.8 1.900 2.700.6v4l-2.700.6-.8 1.900 1.500 2.400-2.800 2.800-2.400-1.500-1.900.8L14 26h-4l-.6-2.700-1.900-.8-2.400 1.500-2.800-2.800 1.500-2.400-.8-1.900L0 16v-4l2.700-.6.8-1.900L2 7.100l2.800-2.800 2.400 1.500 1.900-.8zM12 10a4 4 0 1 0 0 8 4 4 0 0 0 0-8z', grid: 'M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z', list: 'M3 4h4v4H3zM9 4h12v4H9zM3 10h4v4H3zM9 10h12v4H9zM3 16h4v4H3zM9 16h12v4H9z', rot: 'M2 7h20v10H2zm3 2v6h14V9z', back: 'M15 4l-8 8 8 8 2-2-6-6 6-6z', prev: 'M5 5h3v14H5zM20 5v14L9 12z', next: 'M16 5h3v14h-3zM4 5l11 7-11 7z', peek: 'M2 4h20v16H2zm2 2v12h16V6zm8 1h7v5h-7z',
   q: 'M4 14h4v6H4zM10 9h4v11h-4zM16 4h4v16h-4z', fs: 'M3 3h7v3H6v4H3zM14 3h7v7h-3V6h-4zM3 14h3v4h4v3H3zM18 14h3v7h-7v-3h4z' };
 function icon(b, k, label) { b.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" fill-rule="evenodd"><path d="' + ICON[k] + '"/></svg>'; b.title = label; b.setAttribute('aria-label', label); }
 function row(id, k, a, b) { var r = $(id), x = document.createElement('span'), y = document.createElement('em'); icon(r, k, a + ': ' + b); x.textContent = a; y.textContent = b + ' ›'; r.appendChild(x); r.appendChild(y); }
 function words() {
   document.documentElement.lang = LANGS[li][0];
-  $('q').placeholder = T('search'); $('q').setAttribute('aria-label', T('search')); icon($('bset'), 'gear', T('set')); $('bset').firstChild.setAttribute('viewBox', '-1 1 26 26'); var sp = document.createElement('span'); sp.textContent = T('set'); $('bset').appendChild(sp); icon($('bth'), 'theme', T('theme')); $('thc').textContent = $('lnc').textContent = T('close');
+  $('q').placeholder = T('search'); $('q').setAttribute('aria-label', T('search')); icon($('bset'), 'gear', T('set')); $('bset').firstChild.setAttribute('viewBox', '-1 1 26 26'); var sp = document.createElement('span'); sp.textContent = T('set'); $('bset').appendChild(sp); icon($('bth'), 'theme', T('theme')); $('thc').textContent = $('lnc').textContent = $('abc').textContent = T('close');
+  row('mabout', 'info', T('about'), VERSION); $('t_about').textContent = T('about'); $('abv').textContent = T('ver') + ' ' + VERSION; $('abm').textContent = T('made');
   row('mlang', 'globe', T('lang'), LANGS[li][1]); row('mtheme', 'theme', T('theme'), T('th_' + theme)); icon($('rot'), 'rot', T('rot')); icon($('bview'), grid ? 'list' : 'grid', T(grid ? 'vList' : 'vGrid')); $('bpin').textContent = T('chgPin');
    $('bk').textContent = '‹ ' + T('back');
   $('t_set').textContent = T('set'); $('t_lang').textContent = T('lang');
@@ -306,7 +308,7 @@ var want = get('sub', ''), natFirst = isIos || (isTv && !want); /* qaysi usul is
 /* Telefonning "orqaga" tugmasi: har bosishda bitta qadam yopiladi */
 var hn = 0, st = 0;
 function vis(i) { return !$(i).hidden; }
-function depth() { return (home ? 0 : 1) + (full ? 1 : 0) + (scan || drawer ? 1 : 0) + (dgs ? 1 : 0) + (vis('set') || vis('thm') || vis('lng') || vis('menu') || vis('pin') || vis('phone') ? 1 : 0) + (sub ? 1 : 0); }
+function depth() { return (home ? 0 : 1) + (full ? 1 : 0) + (scan || drawer ? 1 : 0) + (dgs ? 1 : 0) + (vis('set') || vis('thm') || vis('lng') || vis('abt') || vis('menu') || vis('pin') || vis('phone') ? 1 : 0) + (sub ? 1 : 0); }
 var sub = false; /* Sozlamalar ichidan ochilgan bo'lim: yopilganda sozlamalarga qaytadi */
 function sync() {
   if (N || isTv) return; clearTimeout(st);
@@ -507,11 +509,12 @@ $('bview').onclick = function () { grid = !grid; put('grid', grid); star = 0; wo
 
 /* ---- Mavzular bo'limi ---- */
 function openSub(id, inSet) { sub = inSet; if (inSet) $('set').hidden = true; $(id).hidden = false; sync(); var o = $(id).querySelector('.on'); if (o) o.focus(); }
-function closeSub() { var s = sub; sub = false; hide(vis('thm') ? 'thm' : 'lng'); if (s) openSet(); }
+function closeSub() { var s = sub; sub = false; hide(vis('thm') ? 'thm' : vis('lng') ? 'lng' : 'abt'); if (s) openSet(); }
 $('bth').onclick = function () { openSub('thm', false); };
 $('mtheme').onclick = function () { openSub('thm', true); }; $('mlang').onclick = function () { openSub('lng', true); };
-$('thc').onclick = $('lnc').onclick = closeSub;
-$('thm').onclick = $('lng').onclick = function (e) { if (e.target === this) closeSub(); };
+$('mabout').onclick = function () { openSub('abt', true); $('abc').focus(); };
+$('thc').onclick = $('lnc').onclick = $('abc').onclick = closeSub;
+$('thm').onclick = $('lng').onclick = $('abt').onclick = function (e) { if (e.target === this) closeSub(); };
 
 /* ---- Telefondan kiritish (Android TV): televizor uy tarmog'ida vaqtincha sahifa ochadi ---- */
 function closePhone() { N.unshare(); hide('phone'); openSet(); }
@@ -592,7 +595,7 @@ function focusRow() {
 }
 function back() {
   if (vis('phone')) { closePhone(); return true; }
-  if (vis('thm') || vis('lng')) { closeSub(); return true; }
+  if (vis('thm') || vis('lng') || vis('abt')) { closeSub(); return true; }
   if (vis('pin')) { hide('pin'); return true; }
   if (vis('menu')) { hide('menu'); return true; }
   if (!$('set').hidden) { closeSet(); return true; }
@@ -627,6 +630,7 @@ document.addEventListener('keydown', function (e) {
     else { var K = $('keys').children, z = Array.prototype.indexOf.call(K, A) + ({ 37: -1, 38: -3, 39: 1, 40: 3 }[k] || 0); if (k > 36 && k < 41) { e.preventDefault(); if (K[z]) K[z].focus(); } }
     return;
   }
+  if (vis('abt')) { if (k > 36 && k < 41) e.preventDefault(); return; }
   if (vis('thm') || vis('lng')) {
     var E = $(vis('thm') ? 'thm' : 'lng').querySelectorAll('button'), at = Array.prototype.indexOf.call(E, A), w = 0; while (w < E.length && E[w].offsetTop === E[0].offsetTop) w++;
     if (k > 36 && k < 41) { e.preventDefault(); at += { 37: -1, 38: -w, 39: 1, 40: w }[k]; if (E[at]) E[at].focus(); else if (k === 40) E[E.length - 1].focus(); }
