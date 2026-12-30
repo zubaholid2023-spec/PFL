@@ -1,0 +1,10 @@
+IPTV Pleyer - Android loyihasi
+
+ANDROID STUDIO: shu papkani oching (Open), sinxronlash tugagach Build > Build APK(s).
+APK: app/build/outputs/apk/debug/app-debug.apk
+
+GITHUB (telefondan): repozitoriyga IPTV-Android.zip ni yuklang, keyin
+.github/workflows/build.yml nomli fayl yaratib, build.yml ichidagini qo'ying.
+Tayyor APK "Releases" bo'limida chiqadi.
+
+BUYRUQ QATORI: ./gradlew assembleDebug  (JDK 17 va Android SDK 35 kerak)
