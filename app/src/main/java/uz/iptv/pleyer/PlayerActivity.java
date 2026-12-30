@@ -1,6 +1,8 @@
 package uz.iptv.pleyer;
 
 import android.app.Activity;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.KeyEvent;
@@ -205,6 +207,11 @@ public class PlayerActivity extends Activity {
         root.addView(number, np);
         quality.setVisibility(View.GONE);
         setContentView(root);
+        SharedPreferences prefs = getSharedPreferences("p", MODE_PRIVATE);
+        if (getPackageManager().hasSystemFeature(PackageManager.FEATURE_TOUCHSCREEN) && !prefs.getBoolean("swiped", false)) {
+            prefs.edit().putBoolean("swiped", true).apply();
+            Toast.makeText(this, label("swipe", "Kanal almashtirish uchun ekranni suring"), Toast.LENGTH_LONG).show();
+        }
     }
 
     @Override protected void onStart() {
@@ -485,6 +492,38 @@ public class PlayerActivity extends Activity {
         player.seekToDefaultPosition(i);
         player.prepare();
         player.play();
+    }
+
+    // Svayp: chapga yoki tepaga - keyingi, o'ngga yoki pastga - oldingi kanal
+    private float downX, downY;
+    private boolean swiping;
+
+    @Override public boolean dispatchTouchEvent(MotionEvent e) {
+        float dp = getResources().getDisplayMetrics().density;
+        if (e.getActionMasked() == MotionEvent.ACTION_DOWN) {
+            downX = e.getX();
+            downY = e.getY();
+            int w = getWindow().getDecorView().getWidth(), h = getWindow().getDecorView().getHeight();
+            boolean edge = downX < 24 * dp || downX > w - 24 * dp || downY < 24 * dp || downY > h - 24 * dp;
+            boolean controls = view != null && view.isControllerFullyVisible() && downY > h * 0.72f;
+            boolean open = drawer != null && drawer.getVisibility() == View.VISIBLE;
+            swiping = player != null && !edge && !controls && !open;
+        } else if (e.getActionMasked() == MotionEvent.ACTION_POINTER_DOWN) {
+            swiping = false;
+        } else if (e.getActionMasked() == MotionEvent.ACTION_UP && swiping) {
+            swiping = false;
+            float dx = e.getX() - downX, dy = e.getY() - downY, ax = Math.abs(dx), ay = Math.abs(dy);
+            int d = ax > 70 * dp && ax > ay * 1.5f ? (dx < 0 ? 1 : -1) : ay > 70 * dp && ay > ax * 1.5f ? (dy < 0 ? 1 : -1) : 0;
+            if (d != 0 && e.getEventTime() - e.getDownTime() < 700) {
+                MotionEvent cancel = MotionEvent.obtain(e);
+                cancel.setAction(MotionEvent.ACTION_CANCEL);
+                super.dispatchTouchEvent(cancel);
+                cancel.recycle();
+                step(d);
+                return true;
+            }
+        }
+        return super.dispatchTouchEvent(e);
     }
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {

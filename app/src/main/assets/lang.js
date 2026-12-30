@@ -85,6 +85,7 @@ mins: ['# daqiqa', '# мин', '# min', '# мин', '# мүн', '# дақ', '# m
 about: ['Mahsulot haqida', 'О продукте', 'About', 'Өнім туралы', 'Продукт жөнүндө', 'Дар бораи маҳсулот', 'Despre produs'],
 ver: ['Versiya', 'Версия', 'Version', 'Нұсқа', 'Версия', 'Нусха', 'Versiunea'],
 made: ['HZZ games mahsuloti', 'Продукт HZZ games', 'A product of HZZ games', 'HZZ games өнімі', 'HZZ games продуктусу', 'Маҳсулоти HZZ games', 'Un produs HZZ games'],
+swipe: ['Kanal almashtirish uchun ekranni suring', 'Смахните, чтобы переключить канал', 'Swipe to change the channel', 'Арнаны ауыстыру үшін экранды сырғытыңыз', 'Каналды алмаштыруу үчүн экранды сүрүңүз', 'Барои иваз кардани канал экранро лағжонед', 'Glisează pentru a schimba canalul'],
 sec18: ["18+ bo'lim", 'Раздел 18+', '18+ section', '18+ бөлімі', '18+ бөлүмү', 'Бахши 18+', 'Secțiunea 18+'],
 on: ['yoqilgan', 'включён', 'on', 'қосулы', 'күйүк', 'фаъол', 'pornită'],
 off: ["o'chirilgan", 'выключен', 'off', 'өшірулі', 'өчүк', 'хомӯш', 'oprită'],

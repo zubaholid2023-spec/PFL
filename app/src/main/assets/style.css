@@ -206,3 +206,5 @@ label{display:block;margin:13px 0 5px;color:#c3d3e8;color:var(--t1)}.row{margin-
 /* Mahsulot haqida */
 #abt .tbox{max-width:420px;text-align:center}.tv #abt .tbox{max-width:820px}#abt h2{margin-bottom:14px}#abn{display:block;font-size:1.6em;margin-top:6px}#abv{color:var(--t2);margin:4px 0 12px}#abm{color:#ffb938;color:var(--gold);font-size:1.2em;font-weight:600;margin-bottom:16px}.tv #abt svg{width:160px;height:160px}
 @media (orientation:landscape) and (max-height:420px){#abt svg{width:64px;height:64px}}
+
+#stage{touch-action:pan-y}.full #stage{touch-action:none}#ctl,#bar{touch-action:auto}

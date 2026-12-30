@@ -36,7 +36,7 @@ var li = 0;
 })();
 function T(k) { return TXT[k][li]; }
 function gname(g) { return g === ALL ? T('all') : g === OTHER ? T('other') : g === UZB ? T('uzb') : g === RECENT ? T('recent') : g === OFTEN ? T('often') : g === ADULT ? '18+ ' + T('adult') : g; }
-var VERSION = '2.3';
+var VERSION = '2.4';
 var ICON = { info: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-1 3h2v2h-2zm0 4h2v6h-2z', cc: 'M2 4h20v16H2zm2 2v12h16V6zm2 5h7v2H6zm9 0h3v2h-3zM6 14h3v2H6zm5 0h7v2h-7z', globe: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2c1 0 2.300 1.900 2.800 5H9.200C9.700 5.900 11 4 12 4zM8.700 4.700A13 13 0 0 0 7.200 9H4.600a8 8 0 0 1 4.100-4.300zm6.600 0A8 8 0 0 1 19.400 9h-2.600a13 13 0 0 0-1.500-4.300zM4.100 11H7v2H4.100zM9 11h6v2H9zm8 0h2.900v2H17zM4.600 15h2.600a13 13 0 0 0 1.500 4.300A8 8 0 0 1 4.600 15zm4.600 0h5.600c-.5 3.100-1.800 5-2.800 5s-2.300-1.900-2.800-5zm7.600 0h2.600a8 8 0 0 1-4.100 4.300 13 13 0 0 0 1.500-4.300z', theme: 'M12 2a10 10 0 0 0 0 20c1.700 0 2.500-1.200 2-2.600-.6-1.700.5-3.400 2.500-3.400H19a3 3 0 0 0 3-3C22 6.500 17.500 2 12 2zM5 12a1.600 1.600 0 1 1 3.200 0A1.600 1.600 0 0 1 5 12zm3-5a1.600 1.600 0 1 1 3.200 0A1.600 1.600 0 0 1 8 7zm5.500 0a1.600 1.600 0 1 1 3.200 0 1.600 1.600 0 0 1-3.200 0z', gear: 'M10 2h4l.6 2.700 1.900.8 2.400-1.500 2.800 2.800-1.500 2.400.8 1.900 2.700.6v4l-2.700.6-.8 1.900 1.500 2.400-2.800 2.800-2.400-1.500-1.900.8L14 26h-4l-.6-2.700-1.900-.8-2.400 1.500-2.800-2.800 1.500-2.400-.8-1.900L0 16v-4l2.700-.6.8-1.900L2 7.100l2.800-2.800 2.400 1.500 1.900-.8zM12 10a4 4 0 1 0 0 8 4 4 0 0 0 0-8z', grid: 'M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z', list: 'M3 4h4v4H3zM9 4h12v4H9zM3 10h4v4H3zM9 10h12v4H9zM3 16h4v4H3zM9 16h12v4H9z', rot: 'M2 7h20v10H2zm3 2v6h14V9z', back: 'M15 4l-8 8 8 8 2-2-6-6 6-6z', prev: 'M5 5h3v14H5zM20 5v14L9 12z', next: 'M16 5h3v14h-3zM4 5l11 7-11 7z', peek: 'M2 4h20v16H2zm2 2v12h16V6zm8 1h7v5h-7z',
   q: 'M4 14h4v6H4zM10 9h4v11h-4zM16 4h4v16h-4z', fs: 'M3 3h7v3H6v4H3zM14 3h7v7h-3V6h-4zM3 14h3v4h4v3H3zM18 14h3v7h-7v-3h4z' };
 function icon(b, k, label) { b.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" fill-rule="evenodd"><path d="' + ICON[k] + '"/></svg>'; b.title = label; b.setAttribute('aria-label', label); }
@@ -414,9 +414,9 @@ function enter() {
     if (!sent) { sent = true; N.setAll(JSON.stringify(all.filter(function (x) { return !is18(x) && !x.w; }).map(function (x) { return { n: x.n, u: x.u, g: gname(x.g), k: x.num }; }))); }
     var a = Math.max(0, ci - 250); if (main) { main.close(); main = null; }
     var L = view.slice(a, ci + 250).filter(function (x) { return !x.w; });
-    N.play(JSON.stringify(L.map(function (x) { return { n: x.n, u: x.u, k: x.num, e: shows(x, 3).filter(Boolean) }; })), L.indexOf(playing), JSON.stringify({ q: T('qual'), peek: T('peek'), chans: T('chans'), groups: T('groups'), none: T('none'), all: T('all'), cur: gname(group), fail: T('fail') })); return;
+    N.play(JSON.stringify(L.map(function (x) { return { n: x.n, u: x.u, k: x.num, e: shows(x, 3).filter(Boolean) }; })), L.indexOf(playing), JSON.stringify({ q: T('qual'), swipe: T('swipe'), peek: T('peek'), chans: T('chans'), groups: T('groups'), none: T('none'), all: T('all'), cur: gname(group), fail: T('fail') })); return;
   }
-  full = true; sync(); showInfo(); wake(); if (v.paused) v.play();
+  full = true; sync(); if (touch && !get('swiped', false)) { put('swiped', true); toast(T('swipe'), 3500); } showInfo(); wake(); if (v.paused) v.play();
 }
 function leave() { endScan(); full = drawer = dgs = false; clearTimeout(idle); cls(); sync(); focusRow(); }
 function wake() { if (!full) return; dim = false; cls(); clearTimeout(idle); idle = setTimeout(function () { dim = true; cls(); }, 4500); }
@@ -468,6 +468,22 @@ $('stage').onclick = function (e) {
   }
 };
 $('stage').onmousemove = function (e) { if (e.movementX || e.movementY) wake(); };
+
+/* ---- Svayp: chapga yoki tepaga - keyingi, o'ngga yoki pastga - oldingi kanal ---- */
+var sx = 0, sy = 0, sAt = 0;
+$('stage').addEventListener('touchstart', function (e) {
+  var t = e.touches[0]; sAt = 0;
+  if (!playing || drawer || e.touches.length > 1 || $('bar').contains(e.target) || $('pip').contains(e.target)) return;
+  sx = t.clientX; sy = t.clientY; sAt = Date.now();
+  if (full && (sx < 24 || sx > window.innerWidth - 24 || sy < 24)) sAt = 0; /* chetdagi svayp telefonning o'z imo-ishorasi */
+});
+$('stage').addEventListener('touchend', function (e) {
+  if (!sAt || Date.now() - sAt > 700) return; sAt = 0;
+  var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy, ax = Math.abs(dx), ay = Math.abs(dy), d = 0;
+  if (ax > 60 && ax > ay * 1.5) d = dx < 0 ? 1 : -1; else if (full && ay > 60 && ay > ax * 1.5) d = dy < 0 ? 1 : -1;
+  if (!d) return; if (e.cancelable) e.preventDefault(); /* bosish deb hisoblanmasin */
+  step(d); if (!full) focusRow();
+});
 
 /* ---- Oxirgi kanal ---- */
 var resumed = false;
