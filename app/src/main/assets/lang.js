@@ -67,6 +67,8 @@ th_neon: ['Neon shahar', 'Неоновый город', 'Neon city', 'Неон �
 cc: ['Titr', 'Субтитры', 'Subtitles', 'Субтитр', 'Субтитр', 'Зернавис', 'Subtitrare'],
 ccOff: ['Titrsiz', 'Без субтитров', 'Off', 'Субтитрсіз', 'Субтитрсиз', 'Бе зернавис', 'Fără subtitrare'],
 ccNo: ["Bu kanal titr yubormaydi", 'Этот канал не передаёт субтитры', 'This channel sends no subtitles', 'Бұл арна субтитр жібермейді', 'Бул канал субтитр жөнөтпөйт', 'Ин канал зернавис намефиристад', 'Acest canal nu transmite subtitrări'],
+uzb: ["O'zbek kanallari", 'Узбекские каналы', 'Uzbek channels', 'Өзбек арналары', 'Өзбек каналдары', 'Каналҳои ӯзбекӣ', 'Canale uzbece'],
+site: ['Rasmiy sayt efiri', 'Эфир на официальном сайте', 'Live on the official site', 'Ресми сайт эфирі', 'Расмий сайт эфири', 'Эфири сомонаи расмӣ', 'Live pe site-ul oficial'],
 sec18: ["18+ bo'lim", 'Раздел 18+', '18+ section', '18+ бөлімі', '18+ бөлүмү', 'Бахши 18+', 'Secțiunea 18+'],
 on: ['yoqilgan', 'включён', 'on', 'қосулы', 'күйүк', 'фаъол', 'pornită'],
 off: ["o'chirilgan", 'выключен', 'off', 'өшірулі', 'өчүк', 'хомӯш', 'oprită'],

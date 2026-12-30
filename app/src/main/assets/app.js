@@ -8,7 +8,7 @@ var isIos = !!(cap && cap.getPlatform && cap.getPlatform() === 'ios');
 var isTv = isTizen || isWebos || !!(N && N.isTv());
 /* Android TV sahifani 960px deb ko'rsatadi; barcha televizorlarda bir xil 1920px maket ishlatiladi */
 if (isTv) document.querySelector('meta[name=viewport]').content = 'width=1920';
-var ROW = isTv ? 112 : 62, FAV = '\u0001f', ALL = '\u0001a', OTHER = '\u0001o', ADULT = '\u0001x';
+var ROW = isTv ? 112 : 62, FAV = '\u0001f', ALL = '\u0001a', OTHER = '\u0001o', ADULT = '\u0001x', UZB = '\u0001u';
 
 function get(k, d) { try { var s = localStorage.getItem(k); return s === null ? d : JSON.parse(s); } catch (e) { return d; } }
 function put(k, x) { try { localStorage.setItem(k, JSON.stringify(x)); return true; } catch (e) { return false; } }
@@ -35,7 +35,7 @@ var li = 0;
   LANGS.forEach(function (l, i) { if (l[0] === want) li = i; });
 })();
 function T(k) { return TXT[k][li]; }
-function gname(g) { return g === ALL ? T('all') : g === FAV ? '★ ' + T('favs') : g === OTHER ? T('other') : g === ADULT ? '18+ ' + T('adult') : g; }
+function gname(g) { return g === ALL ? T('all') : g === FAV ? '★ ' + T('favs') : g === OTHER ? T('other') : g === UZB ? T('uzb') : g === ADULT ? '18+ ' + T('adult') : g; }
 var ICON = { cc: 'M2 4h20v16H2zm2 2v12h16V6zm2 5h7v2H6zm9 0h3v2h-3zM6 14h3v2H6zm5 0h7v2h-7z', globe: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2c1 0 2.300 1.900 2.800 5H9.200C9.700 5.900 11 4 12 4zM8.700 4.700A13 13 0 0 0 7.200 9H4.600a8 8 0 0 1 4.100-4.300zm6.600 0A8 8 0 0 1 19.400 9h-2.600a13 13 0 0 0-1.500-4.300zM4.100 11H7v2H4.100zM9 11h6v2H9zm8 0h2.900v2H17zM4.600 15h2.600a13 13 0 0 0 1.500 4.300A8 8 0 0 1 4.600 15zm4.600 0h5.600c-.5 3.100-1.800 5-2.800 5s-2.300-1.900-2.800-5zm7.600 0h2.600a8 8 0 0 1-4.100 4.300 13 13 0 0 0 1.500-4.300z', theme: 'M12 2a10 10 0 0 0 0 20c1.700 0 2.500-1.200 2-2.600-.6-1.700.5-3.400 2.500-3.400H19a3 3 0 0 0 3-3C22 6.500 17.500 2 12 2zM5 12a1.600 1.600 0 1 1 3.200 0A1.600 1.600 0 0 1 5 12zm3-5a1.600 1.600 0 1 1 3.200 0A1.600 1.600 0 0 1 8 7zm5.500 0a1.600 1.600 0 1 1 3.200 0 1.600 1.600 0 0 1-3.200 0z', gear: 'M10 2h4l.6 2.700 1.900.8 2.400-1.500 2.800 2.800-1.500 2.400.8 1.900 2.700.6v4l-2.700.6-.8 1.900 1.500 2.400-2.800 2.800-2.400-1.500-1.900.8L14 26h-4l-.6-2.700-1.900-.8-2.400 1.500-2.800-2.800 1.500-2.400-.8-1.900L0 16v-4l2.700-.6.8-1.900L2 7.100l2.800-2.800 2.400 1.500 1.900-.8zM12 10a4 4 0 1 0 0 8 4 4 0 0 0 0-8z', grid: 'M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z', list: 'M3 4h4v4H3zM9 4h12v4H9zM3 10h4v4H3zM9 10h12v4H9zM3 16h4v4H3zM9 16h12v4H9z', rot: 'M2 7h20v10H2zm3 2v6h14V9z', back: 'M15 4l-8 8 8 8 2-2-6-6 6-6z', prev: 'M5 5h3v14H5zM20 5v14L9 12z', next: 'M16 5h3v14h-3zM4 5l11 7-11 7z', peek: 'M2 4h20v16H2zm2 2v12h16V6zm8 1h7v5h-7z',
   fav: 'M12 2l3 6.6 7 .8-5.200 4.800 1.400 7L12 17.700 5.800 21.200l1.400-7L2 9.400l7-.8z', q: 'M4 14h4v6H4zM10 9h4v11h-4zM16 4h4v16h-4z', fs: 'M3 3h7v3H6v4H3zM14 3h7v7h-3V6h-4zM3 14h3v4h4v3H3zM18 14h3v7h-7v-3h4z' };
 function icon(b, k, label) { b.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" fill-rule="evenodd"><path d="' + ICON[k] + '"/></svg>'; b.title = label; b.setAttribute('aria-label', label); }
@@ -163,25 +163,39 @@ function shows(c, n) { var L = epg[key(c)] || [], t = Date.now(); for (var i = 0
 function nowText(c) { var p = shows(c, 1)[0]; return p ? p[2] : ''; }
 function pct(p) { return p ? Math.round((Date.now() - p[0]) / (p[1] - p[0]) * 100) + '%' : '0'; }
 
+/* ---- Bepul o'zbek kanallari ----
+   MTRK va BIZ kanallari o'zlarining rasmiy sahifasida ochiladi (w: 1), Milliy TV o'z saytidagi ochiq oqimdan. */
+var FREE = 'O‘zbekiston 24|ozbekiston-24,O‘zbekiston|ozbekiston,Dunyo bo‘ylab|dunyo-boylab,Yoshlar|yoshlar,Navo|navo,Mahalla|mahalla,Sport|sport,Futbol TV|futbol-tv,Madaniyat va ma’rifat|madaniyat-va-marifat,Kinoteatr|kinoteatr,O‘zbekiston tarixi|ozbekiston-tarixi,Bolajon|bolajon,Toshkent|toshkent,Samarqand|samarqand,Andijon|andijon,Buxoro|buxoro,Jizzax|jizzax,Navoiy|navoiy,Surxondaryo|surxondaryo,Qashqadaryo|qashqadaryo,Namangan|namangan,Xorazm|xorazm,Sirdaryo|sirdaryo,Farg‘ona|fargona,Qoraqalpog‘iston|qaraqalpaqstan'.split(',').map(function (x) {
+  x = x.split('|'); return { n: x[0], id: '', l: '', g: UZB, tn: '', u: 'https://mtrk.uz/uz/live/' + x[1], w: 1 };
+}).concat([{ n: 'BIZ TV', id: '', l: '', g: UZB, tn: '', u: 'https://bizmedia.uz/tv', w: 1 }, { n: 'Milliy TV', id: '', l: '', g: UZB, tn: '', u: 'http://milliy.tv/hls/index.m3u8' }])
+  .filter(function (c) { return !c.w || (!isTizen && !isWebos); }); /* LG va Samsung ilovasidan tashqi saytga chiqib bo'lmaydi */
+function join(list) { return FREE.concat(list).map(function (c, i) { c.num = i + 1; return c; }); }
+function site(c) {
+  if (N) { var L = view.filter(function (x) { return x.w; }); N.web(JSON.stringify(L.map(function (x) { return { n: x.n, u: x.u }; })), L.indexOf(c)); }
+  else window.open(c.u, '_blank');
+}
+
 /* ---- Ro'yxat ---- */
+var tt = 0;
+function toast(t) { var e = $('toast'); e.textContent = t; e.hidden = false; clearTimeout(tt); tt = setTimeout(function () { e.hidden = true; }, 6000); }
 function msg(t) { $('msg').textContent = t || ''; }
 var epgErr = '';
 function setText(t, epgUrl) {
   var r = parseM3u(t); if (!r.list.length) return false;
-  if (playing) unplay(); open18 = false; sent = false; all = r.list; epg = get('guide', {}); epgErr = ''; group = ALL; gi = 0; build(); filter(); resume();
+  if (playing) unplay(); open18 = false; sent = false; all = join(r.list); epg = get('guide', {}); epgErr = ''; group = ALL; gi = 0; build(); filter(); resume();
   var u = epgUrl || r.tvg, my = token;
   if (u) load(u, function (er, x) { if (my !== token) return; if (er || !takeEpg(x)) { epgErr = T('epgFail') + (er ? ': ' + er : ''); showInfo(); } });
   return true;
 }
 function start() {
   var my = ++token, saved = get('text', '');
-  if (!cfg.url) { if (saved && setText(saved, cfg.epg)) return; all = []; build(); filter(); msg(T('noPl')); return; }
+  if (!cfg.url) { if (saved && setText(saved, cfg.epg)) return; sent = false; all = join([]); epg = get('guide', {}); build(); filter(); resume(); if (cfg.epg) { var u0 = cfg.epg; load(u0, function (er, x) { if (my === token && !er) takeEpg(x); }); } return; }
   msg(T('loadPl'));
   load(cfg.url, function (er, t) {
     if (my !== token) return;
     if (!er && setText(t, cfg.epg)) { put('text', t); return; }
     if (saved && setText(saved, cfg.epg)) return;
-    all = []; build(); filter(); msg(er ? T('plFail') + ': ' + er : T('bad'));
+    sent = false; all = join([]); build(); filter(); epgErr = er ? T('plFail') + ': ' + er : T('bad'); showInfo(); toast(epgErr);
   });
 }
 function build() {
@@ -230,12 +244,12 @@ function draw() {
     r.className = 'c' + (G2 ? ' k' : '') + (c === playing ? ' now' : '') + (foc && !star ? ' f' : ''); r.style.top = Math.floor(i / cols) * RH + 'px'; if (G2) { r.style.left = i % cols * 100 / cols + '%'; r.style.width = 100 / cols + '%'; }
     r.innerHTML = '<span class="l"></span><div class="t"><div class="n"><i></i><span></span></div><div class="e"></div></div><span class="s">★</span><span class="s m"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M10 3h4v4h-4zM10 10h4v4h-4zM10 17h4v4h-4z"/></svg></span>';
     var k = r.children, n = k[1].firstChild; logo(k[0], c);
-    n.firstChild.textContent = c.num; n.lastChild.textContent = c.n; k[1].children[1].textContent = p ? p[2] : gname(c.g);
+    n.firstChild.textContent = c.num; n.lastChild.textContent = c.n; k[1].children[1].textContent = p ? p[2] : c.w ? T('site') : gname(c.g);
     if (p) { var g = document.createElement('div'); g.className = 'pg'; g.innerHTML = '<i></i>'; g.firstChild.style.width = pct(p); k[1].appendChild(g); }
     k[2].className = 's' + (favs[c.u] ? ' on' : '') + (foc && star === 1 ? ' f' : ''); k[3].className = 's m' + (foc && star === 2 ? ' f' : '');
     k[3].onclick = function (e) { e.stopPropagation(); ci = i; menu(c); }; r.oncontextmenu = function (e) { e.preventDefault(); ci = i; menu(c); };
     k[2].onclick = function (e) { e.stopPropagation(); ci = i; fav(c); };
-    r.onclick = function () { land(); tap(i); };
+    r.onclick = function () { if (!c.w) land(); tap(i); };
     pad.appendChild(r);
   })(view[i], i);
   var G = $('groups').children;
@@ -363,23 +377,24 @@ function openMain(c, ok) {
 }
 function label(x) { if ($('qual')) $('qual').lastChild.textContent = T('qual') + ': ' + (x === 'auto' ? T('auto') : x); }
 /* 1-bosish: yon oynada ko'rsatish. 2-bosish: to'liq ochish */
-function tap(i) { if (drawer) { if (view[i] === playing) closeList(); else { show(i); if (isTv) closeList(); } return; } if (!home && playing && view[i] === playing) { enter(); return; } if (home) { home = false; cls(); sync(); } show(i); focusRow(); }
+function tap(i) { if (view[i] && view[i].w) { ci = i; put('last', { u: view[i].u, g: group }); if (main && !DUAL) unplay(); else if (playing) v.pause(); draw(); site(view[i]); return; } if (drawer) { if (view[i] === playing) closeList(); else { show(i); if (isTv) closeList(); } return; } if (!home && playing && view[i] === playing) { enter(); return; } if (home) { home = false; cls(); sync(); } show(i); focusRow(); }
 function show(i) {
-  var c = view[i]; if (!c) return; ci = i; endScan(); if (playing && playing !== c) old = playing;
+  var c = view[i]; if (!c || c.w) return; ci = i; endScan(); if (playing && playing !== c) old = playing;
   playing = c; if (!is18(c)) put('last', { u: c.u, g: group }); openMain(c); showInfo(); draw(); if (full) wake();
 }
 function enter() {
   if (!playing) return;
   if (N) {
-    if (!sent) { sent = true; N.setAll(JSON.stringify(all.filter(function (x) { return !is18(x); }).map(function (x) { return { n: x.n, u: x.u, g: gname(x.g) }; }))); }
+    if (!sent) { sent = true; N.setAll(JSON.stringify(all.filter(function (x) { return !is18(x) && !x.w; }).map(function (x) { return { n: x.n, u: x.u, g: gname(x.g) }; }))); }
     var a = Math.max(0, ci - 250); if (main) { main.close(); main = null; }
-    N.play(JSON.stringify(view.slice(a, ci + 250).map(function (x) { return { n: x.n, u: x.u }; })), ci - a, JSON.stringify({ q: T('qual'), peek: T('peek'), chans: T('chans'), groups: T('groups'), all: T('all'), cur: gname(group), fail: T('fail') })); return;
+    var L = view.slice(a, ci + 250).filter(function (x) { return !x.w; });
+    N.play(JSON.stringify(L.map(function (x) { return { n: x.n, u: x.u }; })), L.indexOf(playing), JSON.stringify({ q: T('qual'), peek: T('peek'), chans: T('chans'), groups: T('groups'), all: T('all'), cur: gname(group), fail: T('fail') })); return;
   }
   full = true; sync(); showInfo(); wake(); if (v.paused) v.play();
 }
 function leave() { endScan(); full = drawer = dgs = false; clearTimeout(idle); cls(); sync(); if (group === FAV) filter(); focusRow(); }
 function wake() { if (!full) return; dim = false; cls(); clearTimeout(idle); idle = setTimeout(function () { dim = true; cls(); }, 4500); }
-function step(d) { endScan(); if (view.length) show((ci + d + view.length) % view.length); }
+function step(d) { endScan(); for (var k = 1, i; k <= view.length; k++) { i = ((ci + d * k) % view.length + view.length) % view.length; if (!view[i].w) { show(i); return; } } }
 function recall() { var i = old ? view.indexOf(old) : -1; if (i >= 0) show(i); }
 function showInfo() {
   var c = playing, P = c ? shows(c, 6) : [], p = P[0];
@@ -394,10 +409,10 @@ function showInfo() {
 
 /* ---- Ko'rib chiqish: qo'shni kanallar 3 soniyadan ---- */
 function endScan() { if (!scan) return; clearTimeout(scan.t); if (scan.s) scan.s.close(); scan = null; $('pip').hidden = true; sync(); }
-function preview(d) { if (!playing || view.length < 2) return; if (!scan) scan = { i: ci }; scan.d = d; scan.n = 0; peek(); sync(); }
+function preview(d) { if (!playing || !view.some(function (c, i) { return i !== ci && !c.w; })) return; if (!scan) scan = { i: ci }; scan.d = d; scan.n = 0; peek(); sync(); }
 function peek() {
   var me = scan; clearTimeout(me.t); if (me.s) { me.s.close(); me.s = null; }
-  do me.i = (me.i + me.d + view.length) % view.length; while (me.i === ci);
+  do me.i = (me.i + me.d + view.length) % view.length; while (me.i === ci || view[me.i].w);
   if (me.n++ >= 20) { cancelScan(); return; }
   var c = view[me.i], mark = me.i, shown = false;
   $('pip').hidden = false; $('pip').className = DUAL ? '' : 'solo';
@@ -438,7 +453,7 @@ function resume() {
   if (!locate() && g > 0) { pick(0); locate(); }
 }
 if (N) document.addEventListener('visibilitychange', function () {
-  if (document.hidden) { if (main) { main.close(); main = null; } } else if (playing) { if (!locate() && group !== ADULT) { pick(0); locate(); } show(ci); }
+  if (document.hidden) { if (main) { main.close(); main = null; } } else if (playing && !view[ci].w) { if (!locate() && group !== ADULT) { pick(0); locate(); } show(ci); }
 });
 
 /* ---- Sozlamalar ---- */
@@ -452,7 +467,7 @@ $('save').onclick = function () {
 };
 function local(t) {
   if (/<tv[\s>]/i.test(t.slice(0, 3000))) { closeSet(); epgErr = takeEpg(t) ? '' : T('epgFail'); showInfo(); return; }
-  cfg = { url: '', epg: fix($('epg').value) }; put('cfg', cfg); token++; closeSet(); if (setText(t, cfg.epg)) put('text', t); else msg(T('bad'));
+  cfg = { url: '', epg: fix($('epg').value) }; put('cfg', cfg); token++; closeSet(); if (setText(t, cfg.epg)) put('text', t); else { toast(T('bad')); start(); }
 }
 $('demo').onclick = function () {
   local('#EXTM3U\n#EXTINF:-1 group-title="Test",Mux\nhttps://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8\n#EXTINF:-1 group-title="Test",Apple\nhttps://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_ts/master.m3u8\n');

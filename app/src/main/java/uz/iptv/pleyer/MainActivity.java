@@ -85,6 +85,12 @@ public class MainActivity extends Activity {
             startActivity(new Intent(MainActivity.this, PlayerActivity.class).putExtra("index", index));
         }
 
+        // Kanalning rasmiy saytidagi jonli efir
+        @JavascriptInterface public void web(String list, int index) {
+            SiteActivity.list = list;
+            startActivity(new Intent(MainActivity.this, SiteActivity.class).putExtra("index", index));
+        }
+
         @JavascriptInterface public void setAll(String json) { PlayerActivity.all = json; }
 
         @JavascriptInterface public String last() { return getSharedPreferences("p", MODE_PRIVATE).getString("last", ""); }

@@ -194,3 +194,4 @@ label{display:block;margin:13px 0 5px;color:#c3d3e8;color:var(--t1)}.row{margin-
 .tv .th{padding:12px 12px 14px}.tv #pip{border-width:5px}.tv #keys button{min-height:80px}.tv #dots i{width:24px;height:24px}
 .tv .drawer #dh{height:120px}.tv .drawer #list,.tv .drawer#app #list,.tv .dgs #groups{top:120px}
 .tv .dgs #groups{width:44%}
+#toast{position:fixed;z-index:20;left:50%;bottom:24px;-webkit-transform:translateX(-50%);transform:translateX(-50%);max-width:88%;padding:12px 18px;border-radius:12px;background:#ffb938;color:#1d1300;font-weight:600}
