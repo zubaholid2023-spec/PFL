@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
@@ -13,17 +14,20 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.view.Gravity;
+import android.widget.Button;
 import android.widget.FrameLayout;
+import android.widget.LinearLayout;
 import android.widget.ProgressBar;
-import android.widget.Toast;
+import android.widget.TextView;
 import java.util.ArrayList;
 import java.util.List;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-/** Telekanalning o'z rasmiy sahifasini ochadi; oqim saytning o'z pleyerida ko'rsatiladi. */
+/** Rasmiy efirni dastur ichida ko'rsatadi: manba telekanalning o'z pleyeri, sayt ko'rinishi esa yopib turiladi. */
 public class SiteActivity extends Activity {
     static String list;
+    static String labels = "{}";
     private final List<String> names = new ArrayList<>();
     private final List<String> urls = new ArrayList<>();
     private int index;
@@ -32,21 +36,99 @@ public class SiteActivity extends Activity {
     private View full;
     private WebChromeClient.CustomViewCallback fullCallback;
 
+    private LinearLayout cover, actions, bar;
     private ProgressBar busy;
-    private final Runnable slow = () -> Toast.makeText(this, "Efir boshlanmadi. Saytdagi \u25B6 tugmasini bosing yoki boshqa kanalni tanlang.", Toast.LENGTH_LONG).show();
+    private TextView coverName, coverText, barName;
+    private Button retry;
+    private final Runnable slow = this::showFail;
+    private final Runnable hideBar = () -> bar.setVisibility(View.GONE);
 
-    // Video rostdan boshlangandan keyingina butun ekranga yoyiladi; ungacha sayt sahifasi, uning tugma va xabarlari ko'rinib turadi
+    private static String label(String key, String fallback) {
+        try { return new JSONObject(labels).optString(key, fallback); } catch (Exception e) { return fallback; }
+    }
+
+    private Button button(String text, Runnable act) {
+        Button b = new Button(this);
+        b.setText(text);
+        b.setOnClickListener(v -> act.run());
+        return b;
+    }
+
+    private TextView text(int size, int color) {
+        TextView t = new TextView(this);
+        t.setTextSize(size);
+        t.setTextColor(color);
+        t.setGravity(Gravity.CENTER);
+        return t;
+    }
+
+    private void step(int d) { open((index + d + urls.size()) % urls.size()); }
+
+    private void buildUi() {
+        int p = (int) (12 * getResources().getDisplayMetrics().density);
+        cover = new LinearLayout(this);
+        cover.setOrientation(LinearLayout.VERTICAL);
+        cover.setGravity(Gravity.CENTER);
+        cover.setPadding(p * 2, p, p * 2, p);
+        cover.setBackgroundColor(0xFF0A1830);
+        cover.setClickable(true);
+        coverName = text(26, 0xFFFFB938);
+        cover.addView(coverName);
+        busy = new ProgressBar(this);
+        LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(-2, -2);
+        bp.setMargins(0, p, 0, p);
+        cover.addView(busy, bp);
+        coverText = text(17, 0xFFC3D3E8);
+        cover.addView(coverText);
+        actions = new LinearLayout(this);
+        actions.setPadding(0, p, 0, 0);
+        retry = button(label("retry", "Qayta urinish"), () -> open(index));
+        actions.addView(button(label("prev", "Oldingi"), () -> step(-1)));
+        actions.addView(retry);
+        actions.addView(button(label("next", "Keyingi"), () -> step(1)));
+        actions.addView(button(label("back", "Orqaga"), this::finish));
+        cover.addView(actions, new LinearLayout.LayoutParams(-2, -2));
+        root.addView(cover, new FrameLayout.LayoutParams(-1, -1));
+
+        bar = new LinearLayout(this);
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        bar.setPadding(p, p / 2, p, p / 2);
+        bar.setBackgroundColor(0xCC0A1830);
+        bar.addView(button("\u2039 " + label("back", "Orqaga"), this::finish));
+        barName = text(18, 0xFFFFFFFF);
+        bar.addView(barName, new LinearLayout.LayoutParams(0, -2, 1));
+        bar.addView(button(label("prev", "Oldingi"), () -> step(-1)));
+        bar.addView(button(label("next", "Keyingi"), () -> step(1)));
+        bar.setVisibility(View.GONE);
+        root.addView(bar, new FrameLayout.LayoutParams(-1, -2, Gravity.TOP));
+        web.setOnTouchListener((v, e) -> { if (e.getAction() == MotionEvent.ACTION_DOWN) showBar(); return false; });
+    }
+
+    private void showBar() {
+        bar.setVisibility(View.VISIBLE);
+        bar.removeCallbacks(hideBar);
+        bar.postDelayed(hideBar, 4000);
+    }
+
+    private void showFail() {
+        busy.setVisibility(View.GONE);
+        coverText.setText(label("siteFail", "Efir ochilmadi. Internetni tekshiring yoki birozdan keyin qayta urining."));
+        actions.setVisibility(View.VISIBLE);
+        retry.requestFocus();
+    }
+
+    // Video rostdan boshlangandan keyingina butun ekranga yoyiladi; ungacha dasturning yuklanish oynasi turadi
     private static final String EXPAND = "(function(){if(window.__uz)return;window.__uz=1;var n=0,done=null;setInterval(function(){"
             + "var L=document.querySelectorAll('video'),v=null,i;for(i=0;i<L.length;i++)if(!v||L[i].videoWidth>v.videoWidth)v=L[i];"
             + "if(!v||v===done)return;var on=v.videoWidth>0&&v.currentTime>0&&!v.paused;"
-            + "if(!on){if(++n<40&&v.paused&&v.readyState>1){var r=v.play();if(r&&r.catch)r.catch(function(){});}return;}"
+            + "if(!on){if(++n<60&&v.paused){var r=v.play();if(r&&r.catch)r.catch(function(){});}return;}"
             + "done=v;UzSite.playing();"
             + "for(var p=v.parentElement;p&&p!==document.documentElement;p=p.parentElement){['transform','filter','backdrop-filter','perspective','contain','will-change','clip-path'].forEach(function(k){p.style.setProperty(k,'none','important')});p.style.setProperty('overflow','visible','important');p.style.setProperty('z-index','2147483647','important');}"
             + "v.style.cssText+=';position:fixed!important;top:0!important;left:0!important;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;object-fit:contain!important;background:#000!important;z-index:2147483647!important;border-radius:0!important';"
             + "},500)})()";
 
     private class Bridge {
-        @JavascriptInterface public void playing() { runOnUiThread(() -> { root.removeCallbacks(slow); busy.setVisibility(View.GONE); }); }
+        @JavascriptInterface public void playing() { runOnUiThread(() -> { root.removeCallbacks(slow); cover.setVisibility(View.GONE); web.requestFocus(); showBar(); }); }
     }
 
     @Override protected void onCreate(Bundle b) {
@@ -74,7 +156,6 @@ public class SiteActivity extends Activity {
                 return r.isForMainFrame() && !sameSite(r.getUrl());
             }
             @Override public void onPageFinished(WebView v, String url) {
-                busy.setVisibility(View.GONE);
                 String p = Uri.parse(url).getPath();
                 if (p != null && p.contains("/live/")) v.evaluateJavascript(EXPAND, null);
             }
@@ -89,8 +170,7 @@ public class SiteActivity extends Activity {
             @Override public void onHideCustomView() { leaveFull(); }
         });
         root.addView(web, new FrameLayout.LayoutParams(-1, -1));
-        busy = new ProgressBar(this);
-        root.addView(busy, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
+        buildUi();
         setContentView(root);
         open(index);
     }
@@ -103,11 +183,16 @@ public class SiteActivity extends Activity {
     private void open(int i) {
         index = i;
         leaveFull();
+        coverName.setText(names.get(i));
+        barName.setText(names.get(i));
+        coverText.setText(label("load", "Yuklanmoqda…"));
+        actions.setVisibility(View.GONE);
         busy.setVisibility(View.VISIBLE);
+        cover.setVisibility(View.VISIBLE);
+        bar.setVisibility(View.GONE);
         root.removeCallbacks(slow);
-        if (urls.get(i).contains("/live/")) root.postDelayed(slow, 20000);
+        root.postDelayed(slow, 30000);
         web.loadUrl(urls.get(i));
-        Toast.makeText(this, names.get(i), Toast.LENGTH_SHORT).show();
         getSharedPreferences("p", MODE_PRIVATE).edit().putString("last", urls.get(i)).apply();
     }
 
@@ -127,7 +212,7 @@ public class SiteActivity extends Activity {
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
         int k = e.getKeyCode();
-        boolean live = web != null && urls.get(index).contains("/live/");
+        boolean live = true;
         int d = k == KeyEvent.KEYCODE_CHANNEL_UP || (live && k == KeyEvent.KEYCODE_DPAD_UP) ? 1
                 : k == KeyEvent.KEYCODE_CHANNEL_DOWN || (live && k == KeyEvent.KEYCODE_DPAD_DOWN) ? -1 : 0;
         if (d != 0 && web != null) {

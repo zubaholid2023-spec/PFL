@@ -86,8 +86,9 @@ public class MainActivity extends Activity {
         }
 
         // Kanalning rasmiy saytidagi jonli efir
-        @JavascriptInterface public void web(String list, int index) {
+        @JavascriptInterface public void web(String list, int index, String labels) {
             SiteActivity.list = list;
+            SiteActivity.labels = labels;
             startActivity(new Intent(MainActivity.this, SiteActivity.class).putExtra("index", index));
         }
 
