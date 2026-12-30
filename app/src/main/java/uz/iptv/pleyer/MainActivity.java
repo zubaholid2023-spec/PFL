@@ -124,6 +124,13 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface public void setAll(String json) { PlayerActivity.all = json; }
 
+        // To'liq ekranda ko'rilgan vaqt: {havola: {soat: soniya}}; o'qilgach tozalanadi
+        @JavascriptInterface public String watched() {
+            String s = getSharedPreferences("p", MODE_PRIVATE).getString("watch", "{}");
+            getSharedPreferences("p", MODE_PRIVATE).edit().remove("watch").apply();
+            return s;
+        }
+
         // To'liq ekranda ko'rilgan kanallar (eskisidan yangisiga); o'qilgach tozalanadi
         @JavascriptInterface public String seen() {
             String s = getSharedPreferences("p", MODE_PRIVATE).getString("seen", "[]");

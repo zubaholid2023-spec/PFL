@@ -240,6 +240,8 @@ public class PlayerActivity extends Activity {
         });
         view.setPlayer(player);
         remember();
+        title.removeCallbacks(countTime);
+        title.postDelayed(countTime, 10000);
         showTitle();
         player.setMediaItems(items, index, C.TIME_UNSET);
         player.setPlayWhenReady(true);
@@ -386,6 +388,23 @@ public class PlayerActivity extends Activity {
         } catch (Exception e) { /* tarix muhim emas */ }
     };
 
+    // Har 10 soniyada ko'rilgan vaqt yoziladi ("Sevimli bekat" uchun)
+    private final Runnable countTime = new Runnable() {
+        @Override public void run() {
+            if (player == null) return;
+            title.postDelayed(this, 10000);
+            if (!player.isPlaying()) return;
+            try {
+                JSONObject all = new JSONObject(getSharedPreferences("p", MODE_PRIVATE).getString("watch", "{}"));
+                String u = urls.get(index), hour = String.valueOf(System.currentTimeMillis() / 3600000L);
+                JSONObject w = all.optJSONObject(u);
+                if (w == null) all.put(u, w = new JSONObject());
+                w.put(hour, w.optInt(hour) + 10);
+                getSharedPreferences("p", MODE_PRIVATE).edit().putString("watch", all.toString()).apply();
+            } catch (Exception e) { /* hisob muhim emas */ }
+        }
+    };
+
     private void remember() {
         title.removeCallbacks(markSeen);
         title.postDelayed(markSeen, 8000);
@@ -504,7 +523,7 @@ public class PlayerActivity extends Activity {
     @Override protected void onStop() {
         super.onStop();
         if (number != null) number.removeCallbacks(goNumber);
-        if (title != null) title.removeCallbacks(markSeen);
+        if (title != null) { title.removeCallbacks(markSeen); title.removeCallbacks(countTime); }
         closePip();
         if (player != null) { view.setPlayer(null); player.release(); player = null; }
     }

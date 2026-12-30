@@ -8,7 +8,7 @@ var isIos = !!(cap && cap.getPlatform && cap.getPlatform() === 'ios');
 var isTv = isTizen || isWebos || !!(N && N.isTv());
 /* Android TV sahifani 960px deb ko'rsatadi; barcha televizorlarda bir xil 1920px maket ishlatiladi */
 if (isTv) document.querySelector('meta[name=viewport]').content = 'width=1920';
-var ROW = isTv ? 112 : 62, FAV = '\u0001f', ALL = '\u0001a', OTHER = '\u0001o', ADULT = '\u0001x', RECENT = '\u0001r', UZB = '\u0001u';
+var ROW = isTv ? 112 : 62, FAV = '\u0001f', ALL = '\u0001a', OTHER = '\u0001o', ADULT = '\u0001x', RECENT = '\u0001r', OFTEN = '\u0001w', UZB = '\u0001u';
 
 function get(k, d) { try { var s = localStorage.getItem(k); return s === null ? d : JSON.parse(s); } catch (e) { return d; } }
 function put(k, x) { try { localStorage.setItem(k, JSON.stringify(x)); return true; } catch (e) { return false; } }
@@ -35,7 +35,7 @@ var li = 0;
   LANGS.forEach(function (l, i) { if (l[0] === want) li = i; });
 })();
 function T(k) { return TXT[k][li]; }
-function gname(g) { return g === ALL ? T('all') : g === FAV ? '★ ' + T('favs') : g === OTHER ? T('other') : g === UZB ? T('uzb') : g === RECENT ? T('recent') : g === ADULT ? '18+ ' + T('adult') : g; }
+function gname(g) { return g === ALL ? T('all') : g === FAV ? '★ ' + T('favs') : g === OTHER ? T('other') : g === UZB ? T('uzb') : g === RECENT ? T('recent') : g === OFTEN ? T('often') : g === ADULT ? '18+ ' + T('adult') : g; }
 var ICON = { cc: 'M2 4h20v16H2zm2 2v12h16V6zm2 5h7v2H6zm9 0h3v2h-3zM6 14h3v2H6zm5 0h7v2h-7z', globe: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2c1 0 2.300 1.900 2.800 5H9.200C9.700 5.900 11 4 12 4zM8.700 4.700A13 13 0 0 0 7.200 9H4.600a8 8 0 0 1 4.100-4.300zm6.600 0A8 8 0 0 1 19.400 9h-2.600a13 13 0 0 0-1.500-4.300zM4.100 11H7v2H4.100zM9 11h6v2H9zm8 0h2.900v2H17zM4.600 15h2.600a13 13 0 0 0 1.500 4.300A8 8 0 0 1 4.600 15zm4.600 0h5.600c-.5 3.100-1.800 5-2.800 5s-2.300-1.900-2.800-5zm7.600 0h2.600a8 8 0 0 1-4.100 4.300 13 13 0 0 0 1.500-4.300z', theme: 'M12 2a10 10 0 0 0 0 20c1.700 0 2.500-1.200 2-2.600-.6-1.700.5-3.400 2.500-3.400H19a3 3 0 0 0 3-3C22 6.500 17.500 2 12 2zM5 12a1.600 1.600 0 1 1 3.200 0A1.600 1.600 0 0 1 5 12zm3-5a1.600 1.600 0 1 1 3.200 0A1.600 1.600 0 0 1 8 7zm5.500 0a1.600 1.600 0 1 1 3.200 0 1.600 1.600 0 0 1-3.200 0z', gear: 'M10 2h4l.6 2.700 1.900.8 2.400-1.500 2.800 2.800-1.500 2.400.8 1.900 2.700.6v4l-2.700.6-.8 1.900 1.500 2.400-2.800 2.800-2.400-1.500-1.900.8L14 26h-4l-.6-2.700-1.900-.8-2.400 1.500-2.800-2.800 1.500-2.400-.8-1.900L0 16v-4l2.700-.6.8-1.900L2 7.100l2.800-2.800 2.400 1.500 1.900-.8zM12 10a4 4 0 1 0 0 8 4 4 0 0 0 0-8z', grid: 'M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z', list: 'M3 4h4v4H3zM9 4h12v4H9zM3 10h4v4H3zM9 10h12v4H9zM3 16h4v4H3zM9 16h12v4H9z', rot: 'M2 7h20v10H2zm3 2v6h14V9z', back: 'M15 4l-8 8 8 8 2-2-6-6 6-6z', prev: 'M5 5h3v14H5zM20 5v14L9 12z', next: 'M16 5h3v14h-3zM4 5l11 7-11 7z', peek: 'M2 4h20v16H2zm2 2v12h16V6zm8 1h7v5h-7z',
   fav: 'M12 2l3 6.6 7 .8-5.200 4.800 1.400 7L12 17.700 5.800 21.200l1.400-7L2 9.400l7-.8z', q: 'M4 14h4v6H4zM10 9h4v11h-4zM16 4h4v16h-4z', fs: 'M3 3h7v3H6v4H3zM14 3h7v7h-3V6h-4zM3 14h3v4h4v3H3zM18 14h3v7h-7v-3h4z' };
 function icon(b, k, label) { b.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" fill-rule="evenodd"><path d="' + ICON[k] + '"/></svg>'; b.title = label; b.setAttribute('aria-label', label); }
@@ -198,7 +198,7 @@ function start() {
   });
 }
 function build() {
-  var seen = {}, box = $('groups'); groups = show18 ? [ALL, FAV, RECENT, ADULT] : [ALL, FAV, RECENT];
+  var seen = {}, box = $('groups'); groups = show18 ? [ALL, FAV, OFTEN, RECENT, ADULT] : [ALL, FAV, OFTEN, RECENT];
   all.forEach(function (c) { if (!is18(c) && !seen['$' + c.g]) { seen['$' + c.g] = 1; groups.push(c.g); } });
   box.innerHTML = '';
   groups.forEach(function (g, i) { var d = document.createElement('div'); d.className = 'g'; d.textContent = gname(g); d.onclick = function () { pick(i); }; box.appendChild(d); });
@@ -221,13 +221,32 @@ function seen(u) {
   var c = byUrl(u); if (!c || is18(c)) return;
   recent = [u].concat(recent.filter(function (x) { return x !== u; })).slice(0, 10); put('recent', recent);
 }
+/* ---- Sevimli bekat: so'nggi 3 kunda jami 15 daqiqadan ko'p ko'rilganlar ----
+   watch[havola][soat] = shu soatda ko'rilgan soniyalar; 72 soatdan eskisi o'chadi */
+var watch = get('watch', {}), NEED = 15 * 60;
+function addTime(u, hour, sec) {
+  var c = byUrl(u); if (!c || is18(c) || !(sec > 0)) return;
+  var w = watch[u] = watch[u] || {}; w[hour] = Math.min(3600, (w[hour] || 0) + sec);
+}
+function saveTime() {
+  var old = Math.floor(Date.now() / 36e5) - 72, u, h, any;
+  for (u in watch) { any = false; for (h in watch[u]) if (+h <= old) delete watch[u][h]; else any = true; if (!any) delete watch[u]; }
+  put('watch', watch);
+}
+function watched(u) { var n = 0, h, old = Math.floor(Date.now() / 36e5) - 72; for (h in watch[u]) if (+h > old) n += watch[u][h]; return n; }
+setInterval(function () {
+  if (!playing || scan || v.paused || v.readyState < 3 || document.hidden) return;
+  addTime(playing.u, Math.floor(Date.now() / 36e5), 10); saveTime();
+}, 10000);
 function filter() {
   var q = $('q').value.trim().toLowerCase();
   view = all.filter(function (c) { return is18(c) === (group === ADULT) && (group === ALL || group === ADULT || (group === FAV ? favs[c.u] : c.g === group)) && (!q || c.n.toLowerCase().indexOf(q) >= 0 || nowText(c).toLowerCase().indexOf(q) >= 0); });
+  if (group === OFTEN) view = Object.keys(watch).filter(function (u) { return watched(u) > NEED; }).sort(function (a, b) { return watched(b) - watched(a); })
+    .map(byUrl).filter(function (c) { return c && !is18(c) && (!q || c.n.toLowerCase().indexOf(q) >= 0); });
   if (group === RECENT) view = recent.map(byUrl).filter(function (c) { return c && !is18(c) && (!q || c.n.toLowerCase().indexOf(q) >= 0); });
   if (playing && view.indexOf(playing) >= 0) ci = view.indexOf(playing);
   if (ci >= view.length) ci = Math.max(0, view.length - 1);
-  msg(!all.length || view.length ? '' : group === FAV && !q ? T('favNo') : group === RECENT && !q ? T('recNo') : group === ADULT && !q ? T('no18') : T('none'));
+  msg(!all.length || view.length ? '' : group === FAV && !q ? T('favNo') : group === RECENT && !q ? T('recNo') : group === OFTEN && !q ? T('oftNo') : group === ADULT && !q ? T('no18') : T('none'));
   draw();
 }
 var logos = {};
@@ -251,7 +270,7 @@ function draw() {
     r.className = 'c' + (G2 ? ' k' : '') + (c === playing ? ' now' : '') + (foc && !star ? ' f' : ''); r.style.top = Math.floor(i / cols) * RH + 'px'; if (G2) { r.style.left = i % cols * 100 / cols + '%'; r.style.width = 100 / cols + '%'; }
     r.innerHTML = '<span class="l"></span><div class="t"><div class="n"><i></i><span></span></div><div class="e"></div></div><span class="s">★</span><span class="s m"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M10 3h4v4h-4zM10 10h4v4h-4zM10 17h4v4h-4z"/></svg></span>';
     var k = r.children, n = k[1].firstChild; logo(k[0], c);
-    n.firstChild.textContent = c.num; n.lastChild.textContent = c.n; k[1].children[1].textContent = p ? p[2] : c.w ? T('site') : gname(c.g);
+    n.firstChild.textContent = c.num; n.lastChild.textContent = c.n; k[1].children[1].textContent = (group === OFTEN ? T('mins').replace('#', Math.round(watched(c.u) / 60)) + (p ? ' • ' : '') : '') + (p ? p[2] : group === OFTEN ? '' : c.w ? T('site') : gname(c.g));
     if (p) { var g = document.createElement('div'); g.className = 'pg'; g.innerHTML = '<i></i>'; g.firstChild.style.width = pct(p); k[1].appendChild(g); }
     k[2].className = 's' + (favs[c.u] ? ' on' : '') + (foc && star === 1 ? ' f' : ''); k[3].className = 's m' + (foc && star === 2 ? ' f' : '');
     k[3].onclick = function (e) { e.stopPropagation(); ci = i; menu(c); }; r.oncontextmenu = function (e) { e.preventDefault(); ci = i; menu(c); };
@@ -305,7 +324,7 @@ function showGroup() { var g = $('groups').children[gi], G = $('groups'); if (g)
 $('dg').onclick = function () { if (dgs) closeGroups(); else openGroups(); this.blur(); };
 function closeList() { drawer = dgs = false; zone = 'list'; star = 0; if (playing && view.indexOf(playing) >= 0) ci = view.indexOf(playing); wake(); sync(); }
 function centre() { draw(); $('list').scrollTop = ci * RH - $('list').clientHeight / 2 + RH / 2; draw(); }
-function goHome() { unplay(); if (group === RECENT) { ci = 0; filter(); } focusRow(); }
+function goHome() { unplay(); if (group === RECENT || group === OFTEN) { ci = 0; filter(); } focusRow(); }
 /* Bitta oqimni ochadi: tug'ma pleyer, hls.js va Xtream HLS variantini navbat bilan sinaydi */
 function stream(vid, c, ok, bad) {
   var h = null, timer = 0, closed = false, tries = [], self = { hls: null }, can = window.Hls && Hls.isSupported(), nat = false;
@@ -460,7 +479,10 @@ function resume() {
   if (!locate() && g > 0) { pick(0); locate(); }
 }
 if (N) document.addEventListener('visibilitychange', function () {
-  if (!document.hidden && N.seen) try { JSON.parse(N.seen()).forEach(seen); } catch (e) {}
+  if (!document.hidden && N.seen) {
+    try { JSON.parse(N.seen()).forEach(seen); } catch (e) {}
+    try { var W = JSON.parse(N.watched()), u, h; for (u in W) for (h in W[u]) addTime(u, h, W[u][h]); saveTime(); } catch (e) {}
+  }
   if (document.hidden) { if (main) { main.close(); main = null; } } else if (playing && !view[ci].w) { if (!locate() && group !== ADULT) { pick(0); locate(); } show(ci); }
 });
 
@@ -532,6 +554,7 @@ function choose(title, items) {
 }
 function menu(c) {
   var L = [[T(favs[c.u] ? 'favDel' : 'favAdd'), function () { fav(c); }]];
+  if (group === OFTEN) L.push([T('recDel'), function () { delete watch[c.u]; saveTime(); filter(); }]);
   if (group === RECENT) L.push([T('recDel'), function () { recent = recent.filter(function (x) { return x !== c.u; }); put('recent', recent); filter(); }], [T('recClr'), function () { recent = []; put('recent', recent); filter(); }]);
   if (is18(c)) L.push([T('del18'), function () { set18(c, false); }]);
   else if (show18) L.push([T('add18'), function () { if (get('pin', '')) set18(c, true); else pin(function () { set18(c, true); }); }]);
