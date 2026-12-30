@@ -104,7 +104,7 @@ public class SiteActivity extends Activity {
         bar.addView(button(label("next", "Keyingi"), () -> step(1)));
         bar.setVisibility(View.GONE);
         root.addView(bar, new FrameLayout.LayoutParams(-1, -2, Gravity.TOP));
-        web.setOnTouchListener((v, e) -> { if (e.getAction() == MotionEvent.ACTION_DOWN) showBar(); return false; });
+        web.setOnTouchListener((v, e) -> { if (e.getAction() == MotionEvent.ACTION_DOWN && !youtube()) showBar(); return false; });
     }
 
     private void showBar() {
@@ -143,7 +143,21 @@ public class SiteActivity extends Activity {
         else if (problem.isEmpty()) problem = u.getHost() + " " + what;
     }
 
+    // YouTube'ning rasmiy o'rnatma pleyeri: ustiga hech narsa qo'yilmaydi va o'zgartirilmaydi
+    private static final String APP_ORIGIN = "https://uz.iptv.pleyer";
+
+    private boolean youtube() { return urls.get(index).startsWith("https://www.youtube.com/embed/"); }
+
+    private static String youtubePage(String url) {
+        return "<!DOCTYPE html><html><head><meta name='viewport' content='width=device-width,initial-scale=1'><meta name='referrer' content='strict-origin-when-cross-origin'>"
+                + "<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}iframe{width:100%;height:100%;border:0}</style></head><body>"
+                + "<iframe id='p' allow='autoplay; encrypted-media; fullscreen' allowfullscreen src='" + url + "&autoplay=1&playsinline=1&enablejsapi=1&origin=" + APP_ORIGIN + "'></iframe>"
+                + "<script src='https://www.youtube.com/iframe_api'></script><script>function onYouTubeIframeAPIReady(){new YT.Player('p',{events:{"
+                + "onReady:function(e){UzSite.playing();e.target.playVideo()},onError:function(e){UzSite.failed('youtube '+e.data)}}})}</script></body></html>";
+    }
+
     private class Bridge {
+        @JavascriptInterface public void failed(String why) { runOnUiThread(() -> { if (problem.isEmpty()) problem = why; root.removeCallbacks(slow); cover.setVisibility(View.VISIBLE); showFail(); }); }
         // Ba'zi pleyerlar faqat bosilgandan keyin boshlanadi
         @JavascriptInterface public void tap(double fx, double fy) {
             runOnUiThread(() -> {
@@ -157,7 +171,7 @@ public class SiteActivity extends Activity {
                 up.recycle();
             });
         }
-        @JavascriptInterface public void playing() { runOnUiThread(() -> { root.removeCallbacks(slow); cover.setVisibility(View.GONE); web.requestFocus(); showBar(); }); }
+        @JavascriptInterface public void playing() { runOnUiThread(() -> { root.removeCallbacks(slow); cover.setVisibility(View.GONE); web.requestFocus(); if (!youtube()) showBar(); }); }
     }
 
     @Override protected void onCreate(Bundle b) {
@@ -183,7 +197,7 @@ public class SiteActivity extends Activity {
         web.setWebViewClient(new WebViewClient() {
             // Faqat shu telekanal sayti ichida qolamiz
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
-                return r.isForMainFrame() && !sameSite(r.getUrl());
+                return r.isForMainFrame() && (youtube() || !sameSite(r.getUrl()));
             }
             @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) { note(r.getUrl(), String.valueOf(e.getDescription())); }
             @Override public void onReceivedHttpError(WebView v, WebResourceRequest r, WebResourceResponse e) { note(r.getUrl(), "HTTP " + e.getStatusCode()); }
@@ -226,8 +240,9 @@ public class SiteActivity extends Activity {
         bar.setVisibility(View.GONE);
         root.removeCallbacks(slow);
         problem = "";
-        root.postDelayed(slow, 30000);
-        web.loadUrl(urls.get(i));
+        root.postDelayed(slow, 20000);
+        if (youtube()) web.loadDataWithBaseURL(APP_ORIGIN + "/", youtubePage(urls.get(i)), "text/html", "utf-8", null);
+        else web.loadUrl(urls.get(i));
         getSharedPreferences("p", MODE_PRIVATE).edit().putString("last", urls.get(i)).apply();
     }
 

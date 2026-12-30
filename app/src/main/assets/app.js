@@ -164,15 +164,16 @@ function nowText(c) { var p = shows(c, 1)[0]; return p ? p[2] : ''; }
 function pct(p) { return p ? Math.round((Date.now() - p[0]) / (p[1] - p[0]) * 100) + '%' : '0'; }
 
 /* ---- Bepul o'zbek kanallari ----
-   MTRK kanallari rasmiy efiridan ochiladi (w: 1), Milliy TV o'z saytidagi ochiq oqimdan. */
-var FREE = 'O‘zbekiston 24|ozbekiston-24,O‘zbekiston|ozbekiston,Dunyo bo‘ylab|dunyo-boylab,Yoshlar|yoshlar,Navo|navo,Mahalla|mahalla,Sport|sport,Futbol TV|futbol-tv,Madaniyat va ma’rifat|madaniyat-va-marifat,Kinoteatr|kinoteatr,O‘zbekiston tarixi|ozbekiston-tarixi,Bolajon|bolajon,Toshkent|toshkent,Samarqand|samarqand,Andijon|andijon,Buxoro|buxoro,Jizzax|jizzax,Navoiy|navoiy,Surxondaryo|surxondaryo,Qashqadaryo|qashqadaryo,Namangan|namangan,Xorazm|xorazm,Sirdaryo|sirdaryo,Farg‘ona|fargona,Qoraqalpog‘iston|qaraqalpaqstan'.split(',').map(function (x) {
+   w: 1 - telekanalning rasmiy efiri: YouTube pleyeri yoki MTRK sayti. */
+function yt(n, id) { return { n: n, id: '', l: '', g: UZB, tn: '', u: 'https://www.youtube.com/embed/live_stream?channel=' + id, o: 'https://www.youtube.com/channel/' + id + '/live', w: 1 }; }
+var FREE = [yt('O‘zbekiston 24', 'UCP24WtykJ7IKr7z5JySv8Eg'), yt('RizaNova TV', 'UCDPnSqLmYqHadD6VkrRiarg')].concat('O‘zbekiston|ozbekiston,Dunyo bo‘ylab|dunyo-boylab,Yoshlar|yoshlar,Navo|navo,Mahalla|mahalla,Sport|sport,Futbol TV|futbol-tv,Madaniyat va ma’rifat|madaniyat-va-marifat,Kinoteatr|kinoteatr,O‘zbekiston tarixi|ozbekiston-tarixi,Bolajon|bolajon,Toshkent|toshkent,Samarqand|samarqand,Andijon|andijon,Buxoro|buxoro,Jizzax|jizzax,Navoiy|navoiy,Surxondaryo|surxondaryo,Qashqadaryo|qashqadaryo,Namangan|namangan,Xorazm|xorazm,Sirdaryo|sirdaryo,Farg‘ona|fargona,Qoraqalpog‘iston|qaraqalpaqstan'.split(',').map(function (x) {
   x = x.split('|'); return { n: x[0], id: '', l: '', g: UZB, tn: '', u: 'https://mtrk.uz/uz/live/' + x[1], w: 1 };
-}).concat([{ n: 'Milliy TV', id: '', l: '', g: UZB, tn: '', u: 'http://milliy.tv/hls/index.m3u8' }])
+}))
   .filter(function (c) { return !c.w || (!isTizen && !isWebos); }); /* LG va Samsung ilovasidan tashqi saytga chiqib bo'lmaydi */
 function join(list) { return FREE.concat(list).map(function (c, i) { c.num = i + 1; return c; }); }
 function site(c) {
   if (N) { var L = view.filter(function (x) { return x.w; }); N.web(JSON.stringify(L.map(function (x) { return { n: x.n, u: x.u }; })), L.indexOf(c), JSON.stringify({ prev: T('prev'), next: T('next'), back: T('back'), load: T('load'), retry: T('retry'), siteFail: T('siteFail') })); }
-  else window.open(c.u, '_blank');
+  else window.open(c.o || c.u, '_blank');
 }
 
 /* ---- Ro'yxat ---- */
@@ -189,7 +190,7 @@ function setText(t, epgUrl) {
 }
 function start() {
   var my = ++token, saved = get('text', '');
-  if (!cfg.url) { if (saved && setText(saved, cfg.epg)) return; sent = false; all = join([]); epg = get('guide', {}); build(); filter(); resume(); if (cfg.epg) { var u0 = cfg.epg; load(u0, function (er, x) { if (my === token && !er) takeEpg(x); }); } return; }
+  if (!cfg.url) { if (saved && setText(saved, cfg.epg)) return; sent = false; all = join([]); epg = get('guide', {}); build(); filter(); resume(); if (!all.length) msg(T('noPl')); if (cfg.epg) { var u0 = cfg.epg; load(u0, function (er, x) { if (my === token && !er) takeEpg(x); }); } return; }
   msg(T('loadPl'));
   load(cfg.url, function (er, t) {
     if (my !== token) return;
