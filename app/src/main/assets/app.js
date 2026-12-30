@@ -163,14 +163,8 @@ function shows(c, n) { var L = epg[key(c)] || [], t = Date.now(); for (var i = 0
 function nowText(c) { var p = shows(c, 1)[0]; return p ? p[2] : ''; }
 function pct(p) { return p ? Math.round((Date.now() - p[0]) / (p[1] - p[0]) * 100) + '%' : '0'; }
 
-/* ---- Bepul o'zbek kanallari ----
-   w: 1 - telekanalning rasmiy efiri: YouTube pleyeri yoki MTRK sayti. */
-/* v - hozirgi jonli efir; u almashsa, a dagi zaxira manzillar kanalning yangi efirini topadi */
-function yt(n, id, v) { return { n: n, id: '', l: '', g: UZB, tn: '', u: 'https://www.youtube.com/embed/' + v + '?rel=0', a: ['https://www.youtube.com/embed/live_stream?channel=' + id, 'https://m.youtube.com/channel/' + id + '/live'], o: 'https://www.youtube.com/channel/' + id + '/live', w: 1 }; }
-var FREE = [yt('O‘zbekiston 24', 'UCP24WtykJ7IKr7z5JySv8Eg', 'j86h1WQ-asE'), yt('RizaNova TV', 'UCDPnSqLmYqHadD6VkrRiarg', 'ro0wQj5XnQ8')].concat('O‘zbekiston|ozbekiston,Dunyo bo‘ylab|dunyo-boylab,Yoshlar|yoshlar,Navo|navo,Mahalla|mahalla,Sport|sport,Futbol TV|futbol-tv,Madaniyat va ma’rifat|madaniyat-va-marifat,Kinoteatr|kinoteatr,O‘zbekiston tarixi|ozbekiston-tarixi,Bolajon|bolajon,Toshkent|toshkent,Samarqand|samarqand,Andijon|andijon,Buxoro|buxoro,Jizzax|jizzax,Navoiy|navoiy,Surxondaryo|surxondaryo,Qashqadaryo|qashqadaryo,Namangan|namangan,Xorazm|xorazm,Sirdaryo|sirdaryo,Farg‘ona|fargona,Qoraqalpog‘iston|qaraqalpaqstan'.split(',').map(function (x) {
-  x = x.split('|'); return { n: x[0], id: '', l: '', g: UZB, tn: '', u: 'https://mtrk.uz/uz/live/' + x[1], w: 1 };
-}))
-  .filter(function (c) { return !c.w || (!isTizen && !isWebos); }); /* LG va Samsung ilovasidan tashqi saytga chiqib bo'lmaydi */
+/* ---- Tayyor kanallar: hozircha yo'q, hammasi foydalanuvchi pleylistidan ---- */
+var FREE = [];
 function join(list) { return FREE.concat(list).map(function (c, i) { c.num = i + 1; return c; }); }
 function site(c) {
   if (N) { var L = view.filter(function (x) { return x.w; }); N.web(JSON.stringify(L.map(function (x) { return { n: x.n, u: x.u, a: x.a || [] }; })), L.indexOf(c), JSON.stringify({ prev: T('prev'), next: T('next'), back: T('back'), load: T('load'), retry: T('retry'), siteFail: T('siteFail'), page: T('page') })); }
