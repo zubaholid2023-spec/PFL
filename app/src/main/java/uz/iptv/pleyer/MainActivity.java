@@ -1,8 +1,10 @@
 package uz.iptv.pleyer;
 
 import android.app.Activity;
+import android.app.UiModeManager;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Bundle;
@@ -77,10 +79,35 @@ public class MainActivity extends Activity {
         web.evaluateJavascript("window.appBack && appBack()", r -> { if (!"true".equals(r)) finish(); });
     }
 
-    @Override protected void onDestroy() { web.destroy(); super.onDestroy(); }
+    @Override protected void onDestroy() { if (phone != null) phone.close(); web.destroy(); super.onDestroy(); }
+
+    private volatile PhoneServer phone;
+
+    // Ko'p TV Box'larda leanback belgisi yo'q, shuning uchun bir nechta belgi tekshiriladi
+    private boolean tv() {
+        PackageManager m = getPackageManager();
+        UiModeManager ui = (UiModeManager) getSystemService(UI_MODE_SERVICE);
+        return m.hasSystemFeature(PackageManager.FEATURE_LEANBACK) || m.hasSystemFeature("android.hardware.type.television")
+                || (ui != null && ui.getCurrentModeType() == Configuration.UI_MODE_TYPE_TELEVISION) || !m.hasSystemFeature(PackageManager.FEATURE_TOUCHSCREEN);
+    }
 
     private class Bridge {
-        @JavascriptInterface public boolean isTv() { return getPackageManager().hasSystemFeature(PackageManager.FEATURE_LEANBACK); }
+        @JavascriptInterface public boolean isTv() { return tv(); }
+
+        // Uy tarmog'idagi vaqtinchalik sahifa: telefon havola yoki faylni shu yerga yuboradi
+        @JavascriptInterface public String share(String labels) {
+            unshare();
+            try {
+                phone = new PhoneServer(labels, body -> {
+                    String id = "phone" + System.nanoTime();
+                    results.put(id, body);
+                    runOnUiThread(() -> { if (!isDestroyed()) web.evaluateJavascript("phoneData('" + id + "')", null); });
+                });
+                return phone.address();
+            } catch (Exception e) { return ""; }
+        }
+
+        @JavascriptInterface public void unshare() { if (phone != null) { phone.close(); phone = null; } }
 
         @JavascriptInterface public void play(String list, int index, String labels) {
             PlayerActivity.list = list;

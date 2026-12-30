@@ -45,7 +45,9 @@ function words() {
   $('q').placeholder = T('search'); $('q').setAttribute('aria-label', T('search')); icon($('bset'), 'gear', T('set')); $('bset').firstChild.setAttribute('viewBox', '-1 1 26 26'); var sp = document.createElement('span'); sp.textContent = T('set'); $('bset').appendChild(sp); icon($('bth'), 'theme', T('theme')); $('thc').textContent = $('lnc').textContent = T('close');
   row('mlang', 'globe', T('lang'), LANGS[li][1]); row('mtheme', 'theme', T('theme'), T('th_' + theme)); icon($('rot'), 'rot', T('rot')); icon($('bview'), grid ? 'list' : 'grid', T(grid ? 'vList' : 'vGrid')); $('bpin').textContent = T('chgPin');
    $('bk').textContent = '‹ ' + T('back');
-  $('t_set').textContent = T('set'); $('t_lang').textContent = T('lang'); $('t_url').textContent = T('url'); $('t_epg').textContent = T('epg');
+  $('t_set').textContent = T('set'); $('t_lang').textContent = T('lang');
+  $('hint').textContent = T('hint'); $('bphone').textContent = T('phone'); $('bphone').hidden = !(N && N.share && isTv); $('t_phone').textContent = T('phone'); $('phx').textContent = T('close');
+  $('t_url').textContent = T('url'); $('t_epg').textContent = T('epg');
   $('save').textContent = T('save'); $('bfile').textContent = T('file'); $('demo').textContent = T('demo'); $('close').textContent = T('close');
   var h = ''; [['back', 'back'], ['list', 'chans'], ['prev', 'prev'], ['next', 'next'], ['peek', 'peek'], ['fav', 'fav'], ['cc', 'cc'], ['q', 'qual'], ['fs', 'fs']].forEach(function (b) {
     if (b[0] === 'q' && isIos) return;
@@ -173,7 +175,8 @@ function site(c) {
 
 /* ---- Ro'yxat ---- */
 var tt = 0;
-function toast(t) { var e = $('toast'); e.textContent = t; e.hidden = false; clearTimeout(tt); tt = setTimeout(function () { e.hidden = true; }, 6000); }
+var lastBack = 0;
+function toast(t, ms) { var e = $('toast'); e.textContent = t; e.hidden = false; clearTimeout(tt); tt = setTimeout(function () { e.hidden = true; }, ms || 6000); }
 function msg(t) { $('msg').textContent = t || ''; }
 var epgErr = '';
 function setText(t, epgUrl) {
@@ -278,7 +281,7 @@ var want = get('sub', ''), natFirst = isIos || (isTv && !want); /* qaysi usul is
 /* Telefonning "orqaga" tugmasi: har bosishda bitta qadam yopiladi */
 var hn = 0, st = 0;
 function vis(i) { return !$(i).hidden; }
-function depth() { return (home ? 0 : 1) + (full ? 1 : 0) + (scan || drawer ? 1 : 0) + (dgs ? 1 : 0) + (vis('set') || vis('thm') || vis('lng') || vis('menu') || vis('pin') ? 1 : 0) + (sub ? 1 : 0); }
+function depth() { return (home ? 0 : 1) + (full ? 1 : 0) + (scan || drawer ? 1 : 0) + (dgs ? 1 : 0) + (vis('set') || vis('thm') || vis('lng') || vis('menu') || vis('pin') || vis('phone') ? 1 : 0) + (sub ? 1 : 0); }
 var sub = false; /* Sozlamalar ichidan ochilgan bo'lim: yopilganda sozlamalarga qaytadi */
 function sync() {
   if (N || isTv) return; clearTimeout(st);
@@ -381,10 +384,10 @@ function show(i) {
 function enter() {
   if (!playing) return;
   if (N) {
-    if (!sent) { sent = true; N.setAll(JSON.stringify(all.filter(function (x) { return !is18(x) && !x.w; }).map(function (x) { return { n: x.n, u: x.u, g: gname(x.g) }; }))); }
+    if (!sent) { sent = true; N.setAll(JSON.stringify(all.filter(function (x) { return !is18(x) && !x.w; }).map(function (x) { return { n: x.n, u: x.u, g: gname(x.g), k: x.num }; }))); }
     var a = Math.max(0, ci - 250); if (main) { main.close(); main = null; }
     var L = view.slice(a, ci + 250).filter(function (x) { return !x.w; });
-    N.play(JSON.stringify(L.map(function (x) { return { n: x.n, u: x.u }; })), L.indexOf(playing), JSON.stringify({ q: T('qual'), peek: T('peek'), chans: T('chans'), groups: T('groups'), all: T('all'), cur: gname(group), fail: T('fail') })); return;
+    N.play(JSON.stringify(L.map(function (x) { return { n: x.n, u: x.u, k: x.num, e: shows(x, 3).filter(Boolean) }; })), L.indexOf(playing), JSON.stringify({ q: T('qual'), peek: T('peek'), chans: T('chans'), groups: T('groups'), none: T('none'), all: T('all'), cur: gname(group), fail: T('fail') })); return;
   }
   full = true; sync(); showInfo(); wake(); if (v.paused) v.play();
 }
@@ -482,6 +485,35 @@ $('mtheme').onclick = function () { openSub('thm', true); }; $('mlang').onclick 
 $('thc').onclick = $('lnc').onclick = closeSub;
 $('thm').onclick = $('lng').onclick = function (e) { if (e.target === this) closeSub(); };
 
+/* ---- Telefondan kiritish (Android TV): televizor uy tarmog'ida vaqtincha sahifa ochadi ---- */
+function closePhone() { N.unshare(); hide('phone'); openSet(); }
+$('phx').onclick = closePhone;
+$('bphone').onclick = function () {
+  var u = N.share(JSON.stringify({ title: 'UZBEKIPTV', url: T('url'), epg: T('epg'), file: T('fileP'), send: T('send'), sent: T('sent'), lang: LANGS[li][0] }));
+  if (!u) { toast(T('noNet')); return; }
+  var q = qrcode(0, 'M'); q.addData(u); q.make(); $('qr').innerHTML = q.createSvgTag({ cellSize: 6, margin: 12, scalable: true });
+  $('pht').textContent = T('phoneHow'); $('phu').textContent = u; $('set').hidden = true; $('phone').hidden = false; sync(); $('phx').focus();
+};
+window.phoneData = function (id) {
+  var d; try { d = JSON.parse(N.take(id)); } catch (e) { return; }
+  N.unshare(); hide('phone'); $('url').value = d.url || cfg.url; $('epg').value = d.epg || cfg.epg;
+  if (d.text) local(d.text); else $('save').onclick(); toast(T('sent'));
+};
+
+/* ---- Raqam bilan kanal tanlash ---- */
+var num = '', numT = 0;
+function numKey(d) {
+  if (num.length < 5) num += d; clearTimeout(numT); numT = setTimeout(numGo, 1500);
+  var c = byNum(+num); $('num').innerHTML = '<b></b><span></span>'; $('num').firstChild.textContent = num; $('num').lastChild.textContent = c ? c.n : ''; $('num').hidden = false;
+}
+function byNum(n) { for (var i = 0; i < all.length; i++) if (all[i].num === n) return is18(all[i]) && group !== ADULT ? null : all[i]; return null; }
+function numGo() {
+  var c = byNum(+num); num = ''; $('num').hidden = true; if (!c) { toast(T('none'), 2500); return; }
+  if (view.indexOf(c) < 0) { $('q').value = ''; pick(0); }
+  var i = view.indexOf(c); if (i < 0) return; zone = 'list'; star = 0;
+  if (full) { if (drawer) closeList(); show(i); } else { ci = i; focusRow(); if (home || playing !== c) tap(i); }
+}
+
 /* ---- Kanal menyusi ---- */
 function hide(i) { $(i).hidden = true; if (document.activeElement) document.activeElement.blur(); zone = dgs ? 'groups' : 'list'; sync(); draw(); }
 function choose(title, items) {
@@ -528,6 +560,7 @@ function focusRow() {
   draw();
 }
 function back() {
+  if (vis('phone')) { closePhone(); return true; }
   if (vis('thm') || vis('lng')) { closeSub(); return true; }
   if (vis('pin')) { hide('pin'); return true; }
   if (vis('menu')) { hide('menu'); return true; }
@@ -538,14 +571,25 @@ function back() {
   if (full) { leave(); return true; }
   if (zone === 'top') { document.activeElement.blur(); zone = 'list'; draw(); return true; }
   if (!home) { goHome(); return true; }
+  /* Tasodifan chiqib ketmaslik uchun ikki marta */
+  if (isTv && Date.now() - lastBack > 2500) { lastBack = Date.now(); toast(T('exit'), 2500); return true; }
   return false;
 }
 window.appBack = back;
 function exit() { if (tz) tz.application.getCurrentApplication().exit(); else if (isWebos) window.close(); }
 try { ['ChannelUp', 'ChannelDown', 'MediaPlayPause', 'ColorF2Yellow', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9'].forEach(function (k) { tz.tvinputdevice.registerKey(k); }); } catch (e) {}
+/* OK bosib turilsa - kanal menyusi, qisqa bosilsa - ochish */
+var held = false, downAt = -1;
+document.addEventListener('keyup', function (e) {
+  if (e.keyCode !== 13 && e.keyCode !== 23) return;
+  if (held) { held = false; e.preventDefault(); return; }
+  var i = downAt; downAt = -1; if (i >= 0 && i === ci && view[i]) { tap(i); focusRow(); }
+});
 document.addEventListener('keydown', function (e) {
   var k = e.keyCode, inp = e.target.tagName === 'INPUT', ok = k === 13 || k === 23, A = document.activeElement;
   if (k === 461 || k === 10009 || k === 27) { e.preventDefault(); if (!back() && k !== 27) exit(); return; }
+  if (held && ok) { e.preventDefault(); return; }
+  if (vis('phone')) { if (!ok) e.preventDefault(); return; }
   if (vis('pin')) {
     if ((k > 47 && k < 58) || (k > 95 && k < 106)) { e.preventDefault(); digit(String((k > 95 ? k - 96 : k - 48))); }
     else if (k === 8) { e.preventDefault(); digit('<'); }
@@ -559,6 +603,7 @@ document.addEventListener('keydown', function (e) {
   }
   if (vis('menu')) { move(e, k, false, $('mbox').querySelectorAll('button')); return; }
   if (!$('set').hidden) { move(e, k, inp, $('box').querySelectorAll('button:not([hidden]),input:not([hidden])')); return; }
+  if (isTv && !inp && ((k > 47 && k < 58) || (k > 95 && k < 106))) { e.preventDefault(); numKey(String(k > 95 ? k - 96 : k - 48)); return; }
   if (dgs && isTv) {
     if (k === 38 || k === 40) { gi = (gi + (k === 38 ? -1 : 1) + groups.length) % groups.length; draw(); showGroup(); }
     else if (ok) pick(gi); else if (k === 39) closeGroups(); else if (k === 37) closeList();
@@ -596,7 +641,8 @@ document.addEventListener('keydown', function (e) {
   if (k === 38) { if (ci >= cols) ci -= cols; else return top(); } else if (k === 40) { if (ci + cols < view.length) ci += cols; else ci = Math.max(0, view.length - 1); }
   else if (k === 37) { if (star) star--; else if (ci % cols) ci--; else zone = 'groups'; }
   else if (k === 39) { if (ci % cols < cols - 1 && ci < view.length - 1) ci++; else if (!grid && view.length) star = Math.min(2, star + 1); }
-  else if (view[ci]) { if (star === 1) fav(view[ci]); else if (star === 2) menu(view[ci]); else tap(ci); }
+  else if (view[ci]) { if (star === 1) fav(view[ci]); else if (star === 2) menu(view[ci]);
+    else if (e.repeat) { if (downAt === ci) { held = true; downAt = -1; menu(view[ci]); } return; } else { downAt = ci; return; } }
   focusRow();
 });
 function top() { zone = 'top'; draw(); $('bset').focus(); }

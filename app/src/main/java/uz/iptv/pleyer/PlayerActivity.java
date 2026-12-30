@@ -29,10 +29,14 @@ import androidx.media3.exoplayer.ExoPlayer;
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
 import androidx.media3.ui.PlayerView;
 import androidx.media3.ui.TrackSelectionDialogBuilder;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import org.json.JSONArray;
@@ -44,6 +48,11 @@ public class PlayerActivity extends Activity {
     static String labels = "{}";
     static String all = "[]";
     private final List<String> names = new ArrayList<>();
+    // Havola bo'yicha kanal raqami va yaqin ko'rsatuvlar [boshlanish, tugash, nom]
+    private final Map<String, String> numbers = new HashMap<>();
+    private final Map<String, JSONArray> guide = new HashMap<>();
+    private String typed = "";
+    private TextView number;
     private final List<String> urls = new ArrayList<>();
     private final Set<Integer> retried = new HashSet<>();
     private int index;
@@ -80,7 +89,7 @@ public class PlayerActivity extends Activity {
         super.onCreate(b);
         try {
             JSONArray a = new JSONArray(list);
-            for (int i = 0; i < a.length(); i++) { JSONObject o = a.getJSONObject(i); names.add(o.getString("n")); urls.add(o.getString("u")); }
+            for (int i = 0; i < a.length(); i++) { JSONObject o = a.getJSONObject(i); names.add(o.getString("n")); urls.add(o.getString("u")); numbers.put(o.getString("u"), o.optString("k")); if (o.optJSONArray("e") != null) guide.put(o.getString("u"), o.getJSONArray("e")); }
         } catch (Exception e) { finish(); return; }
         index = b != null ? b.getInt("index") : getIntent().getIntExtra("index", 0);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -185,6 +194,15 @@ public class PlayerActivity extends Activity {
             if (e.getAction() == MotionEvent.ACTION_UP) closeList();
             return true;
         });
+        number = new TextView(this);
+        number.setTextSize(48);
+        number.setTextColor(0xFFFFB938);
+        number.setBackgroundColor(0xEE0A1830);
+        number.setPadding(p * 2, p / 2, p * 2, p / 2);
+        number.setVisibility(View.GONE);
+        FrameLayout.LayoutParams np = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.END);
+        np.setMargins(p, p, p, p);
+        root.addView(number, np);
         quality.setVisibility(View.GONE);
         setContentView(root);
     }
@@ -230,8 +248,53 @@ public class PlayerActivity extends Activity {
 
     private final Runnable hideTitle = () -> { if (!view.isControllerFullyVisible()) title.setVisibility(View.GONE); };
 
+    private String heading() {
+        String u = urls.get(index), n = numbers.get(u);
+        StringBuilder b = new StringBuilder(n == null || n.isEmpty() ? "" : n + ". ").append(names.get(index));
+        JSONArray g = guide.get(u);
+        SimpleDateFormat f = new SimpleDateFormat("HH:mm", Locale.US);
+        long now = System.currentTimeMillis();
+        for (int i = 0, shown = 0; g != null && i < g.length() && shown < 2; i++) {
+            JSONArray p = g.optJSONArray(i);
+            if (p == null || p.optLong(1) <= now) continue;
+            b.append("\n").append(f.format(new Date(p.optLong(0)))).append("  ").append(p.optString(2));
+            shown++;
+        }
+        return b.toString();
+    }
+
+    private final Runnable goNumber = this::openNumber;
+
+    private void digit(int d) {
+        if (typed.length() < 5) typed += d;
+        number.setText(typed);
+        number.setVisibility(View.VISIBLE);
+        number.removeCallbacks(goNumber);
+        number.postDelayed(goNumber, 1500);
+    }
+
+    private void openNumber() {
+        String want = typed.replaceFirst("^0+(?=.)", "");
+        typed = "";
+        number.setVisibility(View.GONE);
+        for (int i = 0; i < urls.size(); i++) if (want.equals(numbers.get(urls.get(i)))) { if (i != index) open(i); return; }
+        String name = label("all", "Barchasi");
+        List<String[]> every = groups().get(name);
+        for (int i = 0; every != null && i < every.size(); i++) {
+            if (!want.equals(numbers.get(every.get(i)[1]))) continue;
+            shownGroup = name;
+            shownNames = new ArrayList<>();
+            shownUrls = new ArrayList<>();
+            for (String[] c : every) { shownNames.add(c[0]); shownUrls.add(c[1]); }
+            groupMode = false;
+            choose(i);
+            return;
+        }
+        Toast.makeText(this, label("none", "Kanal topilmadi."), Toast.LENGTH_SHORT).show();
+    }
+
     private void showTitle() {
-        title.setText(names.get(index));
+        title.setText(heading());
         title.setVisibility(View.VISIBLE);
         title.removeCallbacks(hideTitle);
         title.postDelayed(hideTitle, 4000);
@@ -257,6 +320,7 @@ public class PlayerActivity extends Activity {
                 JSONObject o = a.getJSONObject(i);
                 String[] c = {o.getString("n"), o.getString("u")};
                 every.add(c);
+                numbers.put(c[1], o.optString("k"));
                 String g = o.getString("g");
                 if (!groups.containsKey(g)) groups.put(g, new ArrayList<>());
                 groups.get(g).add(c);
@@ -400,6 +464,11 @@ public class PlayerActivity extends Activity {
             if (first) { if (k == KeyEvent.KEYCODE_DPAD_LEFT && !groupMode) showRows(true); else if (k == KeyEvent.KEYCODE_DPAD_RIGHT && groupMode) showRows(false); else closeList(); }
             return true;
         }
+        int n = k >= KeyEvent.KEYCODE_0 && k <= KeyEvent.KEYCODE_9 ? k - KeyEvent.KEYCODE_0 : k >= KeyEvent.KEYCODE_NUMPAD_0 && k <= KeyEvent.KEYCODE_NUMPAD_9 ? k - KeyEvent.KEYCODE_NUMPAD_0 : -1;
+        if (n >= 0 && player != null && !listOpen) {
+            if (first) digit(n);
+            return true;
+        }
         if (player != null && !listOpen) {
             Runnable act = null;
             if (k == KeyEvent.KEYCODE_CHANNEL_UP) act = () -> step(1);
@@ -421,6 +490,7 @@ public class PlayerActivity extends Activity {
 
     @Override protected void onStop() {
         super.onStop();
+        if (number != null) number.removeCallbacks(goNumber);
         closePip();
         if (player != null) { view.setPlayer(null); player.release(); player = null; }
     }
