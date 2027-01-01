@@ -1,0 +1,19 @@
+{
+  "name": "uzbekiptv",
+  "productName": "UZBEKIPTV",
+  "version": "2.5.0",
+  "description": "UZBEKIPTV",
+  "author": "HZZ games",
+  "private": true,
+  "main": "main.js",
+  "scripts": { "prepare-www": "node prepare.js", "start": "node prepare.js && electron .", "test": "node prepare.js && node test/smoke.js", "dist": "node prepare.js && electron-builder --win --x64 --publish never" },
+  "devDependencies": { "electron": "45.8.3", "electron-builder": "26.18.0", "mpegts.js": "1.8.2", "playwright-core": "^1.50.0" },
+  "build": {
+    "appId": "uz.iptv.pleyer",
+    "files": ["main.js", "preload.js", "www/**"],
+    "electronLanguages": ["en-US", "ru"],
+    "win": { "icon": "icon.png", "target": ["nsis", "portable"] },
+    "nsis": { "oneClick": true, "perMachine": false, "createDesktopShortcut": "always", "artifactName": "UZBEKIPTV-Setup.exe" },
+    "portable": { "artifactName": "UZBEKIPTV-Portable.exe" }
+  }
+}

@@ -208,3 +208,9 @@ label{display:block;margin:13px 0 5px;color:#c3d3e8;color:var(--t1)}.row{margin-
 @media (orientation:landscape) and (max-height:420px){#abt svg{width:64px;height:64px}}
 
 #stage{touch-action:pan-y}.full #stage{touch-action:none}#ctl,#bar{touch-action:auto}
+
+/* Kompyuter */
+.pc #app:not(.full) #hint{display:block;padding:5px 16px 9px;font-size:.82em;color:var(--t3);white-space:pre;overflow:hidden}
+.pc .c:hover,.pc .g:hover{background:var(--card)}.pc .g.on:hover{background:var(--sel)}.pc button:hover{filter:brightness(1.2)}.pc .full.idle{cursor:none}.pc .full.idle #stage{cursor:none}
+#ctl #vr{flex:1.4;min-width:90px;padding:0;border:0;background:none;accent-color:var(--gold);margin-left:8px}
+.pc ::-webkit-scrollbar{width:10px;height:10px}.pc ::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px}

@@ -86,6 +86,8 @@ about: ['Mahsulot haqida', 'О продукте', 'About', 'Өнім турал�
 ver: ['Versiya', 'Версия', 'Version', 'Нұсқа', 'Версия', 'Нусха', 'Versiunea'],
 made: ['HZZ games mahsuloti', 'Продукт HZZ games', 'A product of HZZ games', 'HZZ games өнімі', 'HZZ games продуктусу', 'Маҳсулоти HZZ games', 'Un produs HZZ games'],
 swipe: ['Kanal almashtirish uchun ekranni suring', 'Смахните, чтобы переключить канал', 'Swipe to change the channel', 'Арнаны ауыстыру үшін экранды сырғытыңыз', 'Каналды алмаштыруу үчүн экранды сүрүңүз', 'Барои иваз кардани канал экранро лағжонед', 'Glisează pentru a schimba canalul'],
+vol: ['Ovoz', 'Звук', 'Volume', 'Дыбыс', 'Үн', 'Овоз', 'Volum'],
+hintPc: ["Enter: ochish    O'ng tugma: menyu    F: butun ekran    Probel: pauza    M: ovozsiz    Esc: orqaga", 'Enter: открыть    Правая кнопка: меню    F: весь экран    Пробел: пауза    M: без звука    Esc: назад', 'Enter: open    Right-click: menu    F: full screen    Space: pause    M: mute    Esc: back', 'Enter: ашу    Оң жақ түйме: мәзір    F: толық экран    Бос орын: кідірту    M: дыбыссыз    Esc: артқа', 'Enter: ачуу    Оң баскыч: меню    F: толук экран    Боштук: тыныгуу    M: үнсүз    Esc: артка', 'Enter: кушодан    Тугмаи рост: меню    F: экрани пурра    Фосила: таваққуф    M: беовоз    Esc: бозгашт', 'Enter: deschide    Clic dreapta: meniu    F: ecran complet    Spațiu: pauză    M: fără sunet    Esc: înapoi'],
 sec18: ["18+ bo'lim", 'Раздел 18+', '18+ section', '18+ бөлімі', '18+ бөлүмү', 'Бахши 18+', 'Secțiunea 18+'],
 on: ['yoqilgan', 'включён', 'on', 'қосулы', 'күйүк', 'фаъол', 'pornită'],
 off: ["o'chirilgan", 'выключен', 'off', 'өшірулі', 'өчүк', 'хомӯш', 'oprită'],

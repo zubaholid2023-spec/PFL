@@ -1,0 +1,30 @@
+name: Windows
+on:
+  workflow_dispatch:
+  push:
+    paths: ['pc/**', 'app/src/main/assets/**', '.github/workflows/pc.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: pc
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: node node_modules/electron/install.js
+      - run: npm test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots
+          path: pc/test/*.png
+      - run: npm run dist
+      - run: gh release create "pc-v$env:GITHUB_RUN_NUMBER" dist/UZBEKIPTV-Setup.exe dist/UZBEKIPTV-Portable.exe --title "UZBEKIPTV Windows"
+        env:
+          GH_TOKEN: ${{ github.token }}

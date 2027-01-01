@@ -1,5 +1,8 @@
 name: APK
-on: [push, workflow_dispatch]
+on:
+  workflow_dispatch:
+  push:
+    paths-ignore: ['pc/**', '.github/workflows/pc.yml']
 permissions:
   contents: write
 jobs:

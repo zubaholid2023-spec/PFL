@@ -2,3 +2,8 @@
 build/
 local.properties
 *.apk
+
+pc/node_modules/
+pc/www/
+pc/dist/
+pc/test/*.png
